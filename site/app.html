@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OTW Daily</title>
 <style>#nl-badge-frame,.nl-badge{display:none!important}</style>
+<script src="/accent.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,6 +385,11 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <div id="checkOut" class="small muted">Checks sync, saved data and habit history.</div>
     </div>
     <div class="card">
+      <h3>Your color</h3>
+      <div class="small muted" style="margin-top:4px">Your highlight across the app.</div>
+      <div id="accSetup"></div>
+    </div>
+    <div class="card">
       <h3>Weekly check-in</h3>
       <div class="small muted" style="margin-top:4px">Same four questions as Day 0, so you can see what's moving. Takes 20 seconds.</div>
       <div id="ciBox"></div>
@@ -478,7 +484,7 @@ const QUOTES=[
 ["He who conquers himself is the mightiest warrior.","Confucius"]
 ];
 const AFF=["I see my story clearly, and I'm the one writing the next chapter.", "My beliefs are habits, and habits can change.", "Not every voice in my head is mine. I choose which ones to keep.", "I am more capable than my fears say I am.", "Staying the same costs more than changing.", "I am not starting over. I'm starting from experience.", "Every honest look at myself makes me stronger.", "I honor who I used to be. I keep the fire and drop the old plan.", "I can grieve what's ending and still walk forward.", "I release what no longer fits the person I'm becoming.", "I notice the old pattern, and I choose again.", "The years weren't wasted. They were tuition.", "I let the old me rest. That version got me here.", "I am lighter every day I let go.", "I keep my needs and give them a better home.", "I can see my future clearly, and I'm walking toward it.", "I know exactly what I want, and I'm willing to pay the price.", "I am the kind of person who keeps promises to myself.", "I show up for myself before I show up for anything else.", "I'm building a circle that pulls me up.", "I am becoming who I'm meant to be, and it's already happening.", "I act from who I'm becoming, not who I was.", "Fear is a signal to move, not a reason to stop.", "I don't just know things. I have proof.", "The work I do creates real value.", "My body keeps the promises my mind makes.", "I am grateful for what I have, and I'm building more.", "My story can help someone who's still finding their way.", "Future me is proud of what I did today.", "Willing heart, working hands. That's who I am now."];
-const STARTER_AIM="I am a builder and a storyteller. I am done waiting to be chosen. I keep the fire I had at 17 and give it a better home. Every day I give my best hours to the life I'm building, and every day I collect proof.";
+const STARTER_AIM="I am becoming someone who keeps their word to themselves. Every day I move with energy and purpose, and the proof keeps stacking up.";
 const WEEKS=[[1,7,"Week 1 · Audit"],[8,14,"Week 2 · Release"],[15,21,"Week 3 · Design"],[22,30,"Week 4 · Embody"]];
 const DAYS=["The story I tell", "Belief inventory", "Whose voice is that?", "Evidence against", "The cost of staying the same", "What I already am", "Week 1 review", "Letter to my younger self", "The grief list", "Keep / Kill / Change", "The trigger map", "Tuition, not waste", "The identity funeral", "Week 2 review", "Same needs, new containers", "A day in my future life", "Write your Aim", "I am the kind of person who…", "Rules of the new me", "Your circle", "Week 3 review", "Act as if", "Face the fear", "Start the receipts", "Money identity", "The body as proof", "Gratitude and enough", "Teach it", "Letter from future me", "Final review"];
 const PAGES=[["Write your life story in 10 sentences the way you'd tell it on a bad day. Then go back and circle every verdict instead of fact: \"I always,\" \"I never,\" \"too late.\"", [["free", "My bad-day story"]]], ["Finish each sentence with the first thing that comes up, not what you think you should believe. Fast. No editing.", [["inline", ["Money is…", "People like me…", "If I let go of my old dream, it means…", "It's too late for me to…", "Steady jobs are…", "I can't start over because…", "Success is for people who…", "I don't deserve…"]], ["free", "What I notice"]]], ["Pick your 5 heaviest beliefs from Day 2. Where did each one come from: a parent, a teacher, a town, a culture, a younger you? We often build an identity early just to have something to stand on.", [["lines", "Belief  ·  whose voice it is  ·  when I first heard it", 5], ["free", "What my identity was protecting"]]], ["Put your top 3 beliefs on trial. List every job you've held, problem you've solved, hard thing you've finished, and person who's counted on you. Facts, not feelings.", [["lines", "Belief on trial #1 + the evidence", 3], ["lines", "Belief on trial #2 + the evidence", 3], ["free", "Belief on trial #3 + the evidence"]]], ["If nothing changes, describe your life 5 years from now, then 10. Where you live, what you do at 2pm on a Tuesday, what you say when people ask what you do. Pain you can see is pain that moves you.", [["lines", "In 5 years, if nothing changes", 5], ["free", "In 10 years, if nothing changes"]]], ["You're not starting over. You're starting from experience. List every skill, role and proof: jobs, side projects, languages, crafts, caregiving, leading people, things you taught yourself. Don't be humble.", [["free", "Skill or proof  ·  where I earned it  ·  who would pay for it"]]], ["Score the week honestly. Any habit you hit fewer than 4 of 7 days isn't a willpower problem; it's a design problem. Shrink it to its 2-minute version or move its cue. Then write your own 5 affirmations: present tense, first person, believable.", [["inline", ["Habit checks this week (out of 63)", "The habit that slipped most", "Its smaller version or new cue", "The belief I most need to break", "When I felt most like my new self"]], ["lines", "My 5 personal affirmations", 5]]], ["Write to the version of you who made the big early decisions. Thank them for dreaming big. Tell them what they got right and what you know now. Then release them: \"You can rest. I've got it from here.\"", [["free", "Dear younger me,"]]], ["Letting go of an identity is a real loss, and it's normal to grieve it. Be honest on both sides.", [["lines", "What I'll miss about the old identity", 6], ["free", "What I won't miss"]]], ["Your environment cues your habits before you think. Make the old habits harder to reach and the new ones easier. For each area, write what you keep, kill or change. Then do one Kill today.", [["inline", ["Daily habits", "Phone apps & feeds", "People I spend most time with", "What I watch & listen to", "How I spend nights off", "How I introduce myself"]], ["lines", "The one Kill I did today", 2], ["free", "Notes"]]], ["Every habit has a cue: a time, a place, a feeling, a person, or the thing you just did. Map the cues behind your old patterns, then plan a replacement for each. You can't delete a habit, but you can swap the routine that follows the cue.", [["free", "When / where  ·  what I feel  ·  what the old me does  ·  what the new me does"]]], ["The years spent on the old path weren't lost. They were school: every skill, every rejection, every hustle, every lesson about yourself.", [["lines", "What those years taught me  ·  where it shows up next", 6], ["free", "I forgive myself for…"]]], ["Write a short eulogy for the old version of you. Be kind; that version got you here. When you're done, draw a big X across the page. It's finished.", [["free", "Here lies the version of me who…"]]], ["Look at what you let go of and what still has a grip. Compare this week's habit count with Week 1. Up is the goal, not perfect.", [["inline", ["Habit checks this week (out of 63)", "Change from Week 1 (+/−)", "The habit that slipped most", "Its smaller version or new cue", "What I let go of", "What still has a grip on me", "The trigger I'll watch in Week 3"]], ["free", "Notes"]]], ["Go back to the needs you starred on Day 0. Give each one a better home. Example: wanting to be seen → teaching or creating something useful. Freedom → building skills that let you choose where and how you work.", [["free", "Need  ·  old container  ·  new container"]]], ["Write one full day, three years from now, in present tense, with every sense. Where you wake up, what the air smells like, what you work on, who you talk to, how you feel at night. This becomes your rehearsal script.", [["free", "Three years from now, I wake up…"]]], ["A clear, specific aim gives your subconscious a target to work toward. Answer each step, write the final statement, and copy it onto an index card. From today, read it aloud morning and night, like it's already done. The repetition is the point.", [["lines", "1. Exactly what I want", 2], ["lines", "2. What I'll give in return", 2], ["lines", "3. The date I'll have it by  ·  4. The plan + first step this week", 2], ["free", "My Aim (present tense)"], ["check", ["Copied onto the index card", "Card where I'll see it", "Read aloud tonight"]]]], ["Identity drives behavior. Write 10 lines describing the new you by what you do, not what you have. Then name your 5 core values.", [["lines", "I am the kind of person who…", 10], ["free", "My 5 values  ·  what each looks like on a normal Tuesday"]]], ["Rules remove daily decisions, and fewer decisions means less willpower spent. Write your non-negotiables: short, clear, no wiggle room. Example: \"I don't open my phone before I've done my rhythm.\" Then write one change to your space that makes each rule easier to keep.", [["inline", ["Rule 1", "Rule 2", "Rule 3", "Rule 4", "Rule 5", "Rule 6", "Rule 7"]], ["free", "One change to my environment for each rule"]]], ["You pick up the habits of the people you spend the most time with. List who's in your circle now, who you want in it, and who you learn from at a distance. Then reach out to one person today.", [["free", "Name  ·  role in my growth  ·  now / wanted / from a distance  ·  next move"], ["lines", "Who I reached out to today", 1]]], ["Check how believable your Aim feels now, and notice which habits are starting to feel automatic. Rewrite your affirmations to match the Aim.", [["inline", ["Habit checks this week (out of 63)", "Habits that feel automatic now", "The habit that slipped most", "Its smaller version or new cue", "Aim believability (1–10)", "The rule I broke most"]], ["lines", "My 5 affirmations, rewritten", 5]]], ["All day, before each decision, ask: \"What would my new self do?\" Every choice made from the new identity is another rep. Log three decisions you made differently.", [["lines", "Moment 1  ·  what the old me would've done  ·  what I did", 3], ["lines", "Moment 2", 3], ["free", "Moment 3"]]], ["Name the move you've been scared to make: an application, an outreach message, posting a video, a hard conversation. Break it down, then do it within 48 hours.", [["lines", "The move I'm afraid of", 1], ["lines", "Worst that could happen  ·  how I'd prevent it  ·  how I'd recover", 5], ["free", "What it costs me to NOT do it, a year from now"]]], ["The new you doesn't just know things; you have proof. Ship one piece of public evidence today: publish, apply, pitch, finish, post. Done beats good.", [["inline", ["What I shipped", "Where it lives", "How it felt"]], ["free", "What I learned shipping it"]]], ["Your bank account follows your money story. Rewrite it, then make one money move this week.", [["lines", "My old money story", 4], ["lines", "My new money story", 4], ["free", "One money move the new me makes this week"]]], ["Do the hardest workout, longest walk or toughest session you've done in a while, as your new self. Your body is the fastest way to prove to your mind that you've changed.", [["inline", ["What I did", "The moment I wanted to quit", "What I told myself"]], ["free", "How I feel now"]]], ["The strongest state to build from is gratitude for what's already here. List 20 things: people, skills, places, small stuff.", [["twenty", ""]]], ["You learn something for good when you teach it. Write a 60-second script on the biggest lesson of this month for someone who feels lost but knows they're capable of more. Record it if you want.", [["free", "My 60-second lesson"]]], ["Five years from now, you made it. Your future self is writing back right now. What do they thank you for? What do they tell you to stop worrying about? What do they say to keep doing no matter what?", [["free", "Dear present me,"]]], ["Re-score the life wheel and compare it with Day 0. Compare, don't judge. Then rewrite the Aim for the next 30 days.", [["inline", ["Sense of who I am:  Day 0 ___  Day 30 ___", "Work & direction:  Day 0 ___  Day 30 ___", "Money:  Day 0 ___  Day 30 ___", "Body & energy:  Day 0 ___  Day 30 ___", "Relationships & home:  Day 0 ___  Day 30 ___", "Creative work:  Day 0 ___  Day 30 ___", "Faith & inner peace:  Day 0 ___  Day 30 ___", "Friends & community:  Day 0 ___  Day 30 ___", "Environment:  Day 0 ___  Day 30 ___", "Who I am now, in one sentence", "Habits I'll keep for the next 30 days"]], ["free", "My Aim for the next 30 days"]]]];
@@ -560,7 +566,7 @@ let lastSaved=0;
 function markSaved(){lastSaved=Date.now();const n=$("#savedNote");if(n)n.textContent="Saved "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
 
 /* ================= State ================= */
-const DEFAULT_SETTINGS={goal:2200,p:150,c:220,f:75,water:8};
+const DEFAULT_SETTINGS={goal:2200,p:150,c:220,f:75,water:8,accent:"#12b6f8"};
 let settings={...DEFAULT_SETTINGS};
 let foods={mine:[],recent:[]};
 let H={list:[],log:{}};        // habits + check log
@@ -618,7 +624,7 @@ function renderProgram(){
   sp.className="todo";
   sp.textContent=n===null?"Not started":n<1?`Starts in ${1-n}d`:n>30?"Complete":`Day ${n} · ${DAYS[n-1]}`;
   const n0=progDay(); const aff=AFF[(n0&&n0>=1&&n0<=30)?n0-1:dayNum(cur)%AFF.length];
-  const aim=(n&&n>=17&&P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
+  const aim=(P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
   if(n===null){
     el.innerHTML=`<div class="wk">The 30-Day Identity Rebuild</div><div class="t">Ready when you are</div><div class="pr">Day 0 lives in your printed workbook. When you've done it, start the clock.</div><div style="margin-top:12px"><button class="btn amber" id="startNow">Start Day 1 today</button></div>`;
     $("#startNow").onclick=()=>{P.start=todayKey();Store.set("program",P);fillPlan();renderProgram();renderRhythm();toast("Day 1. Let's go.")};
@@ -651,7 +657,7 @@ function setHabit(id,on){const k=keyOf(cur);if(k>todayKey())return;const arr=H.l
   if(arr.length)H.log[k]=arr;else delete H.log[k];saveLater("habits",()=>H,300);renderHabits()}
 function renderRhythm(){
   const n=progDay(), started=n&&n>=1&&n<=30;
-  const aim=(n&&n>=17&&P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
+  const aim=(P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
   const aff=AFF[started?n-1:dayNum(cur)%AFF.length];
   const mr=day.mr||[], doneN=[0,1,2,3,4,5].filter(i=>mr[i]).length;
   const STEPS=[
@@ -1054,7 +1060,7 @@ function ciVal(k){const s=$("#ci_"+k);return s?+s.value:3}
 function renderCheckin(){
   const base=CK.latest||CK.day0||{};
   $("#ciBox").innerHTML=CI.map(([k,l,lo,hi])=>{const max=k==="belief"?10:5,v=base[k]??(k==="belief"?5:3);
-    return `<label class="f" for="ci_${k}">${l} <b id="civ_${k}">${v}</b>/${max}</label><input type="range" id="ci_${k}" min="1" max="${max}" value="${v}" style="width:100%;accent-color:#12b6f8"><div class="small muted" style="display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></div>`}).join("");
+    return `<label class="f" for="ci_${k}">${l} <b id="civ_${k}">${v}</b>/${max}</label><input type="range" id="ci_${k}" min="1" max="${max}" value="${v}" style="width:100%;accent-color:var(--warn)"><div class="small muted" style="display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></div>`}).join("");
   const d0=CK.day0,lt=CK.latest;
   $("#ciCompare").innerHTML=d0&&lt&&lt.date!==d0.date?"Since Day 0: "+CI.map(([k,l])=>{const d=(lt[k]||0)-(d0[k]||0);return `${l.split(" ")[0]} ${d>0?"+":""}${d}`}).join(" · "):d0?"Day 0 saved "+esc(d0.date)+".":"";
 }
@@ -1067,7 +1073,12 @@ $("#signOut").onclick=async()=>{try{localStorage.clear()}catch(e){}await OTW.sb.
 let delArmed=false;
 $("#delAll").onclick=async()=>{if(!delArmed){delArmed=true;$("#delAll").textContent="Tap again to delete everything";setTimeout(()=>{delArmed=false;$("#delAll").textContent="Delete all my data"},5000);return}
   try{await OTW.Store.deleteAll();try{localStorage.clear()}catch(e){}await OTW.sb.auth.signOut();location.replace("/?deleted=1")}catch(e){toast("Couldn't delete. Try again.")}};
+function renderAccentSetup(){
+  const box=$("#accSetup");box.innerHTML=OTWAccent.picker(settings.accent||OTWAccent.DEFAULT);
+}
+OTWAccent.wire($("#accSetup"),hex=>{settings.accent=hex;saveLater("settings",()=>settings,500)});
 async function loadPilot(){
+  renderAccentSetup();
   const c=await Store.get("checkins");if(c)CK={day0:c.day0||null,latest:c.latest||null};renderCheckin();
   const u=await OTW.currentUser();if(u)$("#acctEmail").textContent="Signed in as "+u.email;
 }
@@ -1085,7 +1096,7 @@ async function runCheck(){
   ok(orphans===0,"Habit history",orphans?`${orphans} checkmarks point at missing habits`:"All checkmarks match a habit");
   const n=P.start?dayNum(new Date())-dayNum(parseKey(P.start))+1:null;
   ok(!!P.start,"30-day program",n===null?"Not started":n>30?"Complete":`Day ${n} of 30`);
-  if(n&&n>17)ok(!!(P.aim||"").trim(),"Aim","Day 17 has passed"+((P.aim||"").trim()?"; Aim saved":"; add your Aim in Setup"));
+  ok(!!(P.aim||"").trim(),"Aim",(P.aim||"").trim()?"Aim saved":"No Aim yet; add yours in Setup");
   const keys=[...Array(7)].map((_,i)=>keyOf(addDays(new Date(),-i)));
   const docs=await Promise.all(keys.map(k=>k===dayKey?day:Store.get("d-"+k)));
   const logged=docs.filter(d=>d&&(d.food||[]).length).length, night=docs.filter(d=>d&&(d.evidence||"").trim()).length;
@@ -1122,6 +1133,7 @@ async function boot(){
   sample=OTW.sample;
   const [s,f,h,p]=await Promise.all([Store.get("settings"),Store.get("foods"),Store.get("habits"),Store.get("program")]);
   if(s)settings={...DEFAULT_SETTINGS,...s};
+  OTWAccent.apply(settings.accent);
   if(f)foods={mine:f.mine||[],recent:f.recent||[]};
   if(h&&Array.isArray(h.list))H={list:h.list,log:h.log||{}};
   else{H={list:DEFAULT_HABITS.map((x,i)=>({id:"d"+i+uid().slice(0,4),name:x[0],created:todayKey()})),log:{}};Store.set("habits",H)}

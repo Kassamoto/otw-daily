@@ -18,7 +18,7 @@ for name in ["app.html", "onboarding.html"]:
     if missing and name == "app.html": fails.append(f"{name} missing ids: {missing}")
     kb = len(src.encode()) / 1024
     if kb > 120: fails.append(f"{name} is {kb:.0f} KB")
-for f in ["core.js", "index.html", "manifest.webmanifest", "icon-180.png"]:
+for f in ["core.js", "accent.js", "index.html", "manifest.webmanifest", "icon-180.png"]:
     if not (SITE / f).exists(): fails.append("missing " + f)
 r = subprocess.run(["node", "--check", "--input-type=module"], input=(SITE / "core.js").read_text().replace('from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm"', 'from "data:text/javascript,export const createClient=()=>({})"'), capture_output=True, text=True)
 if r.returncode: fails.append("core.js syntax: " + r.stderr[:200])
@@ -88,6 +88,10 @@ async def run():
                 loc = pg.locator(f'[data-set="{grp}"]')
                 if await loc.count() and not await pg.locator(f'[data-set="{grp}"].on').count():
                     await loc.first.click(); await pg.wait_for_timeout(100)
+            if await pg.locator('[data-accent="#c6ff00"]').count() and not await pg.locator('[data-accent="#c6ff00"].on').count():
+                await pg.click('[data-accent="#c6ff00"]')
+                acc = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")
+                if acc != "#c6ff00": errs.append(f"onboarding color preview didn't change: {acc}")
             await pg.wait_for_timeout(250)
             if not await pg.is_enabled("#nextBtn"):
                 errs.append(f"onboarding stuck at step {step}: {main[:80]!r}"); break
@@ -101,11 +105,18 @@ async def run():
         db = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))
         for k in ["onboarding", "program", "habits", "settings", "checkins"]:
             if k not in db: errs.append(f"onboarding didn't save {k}")
+        if db.get("settings", {}).get("accent") != "#c6ff00": errs.append("chosen color not saved")
+        warn = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--warn').trim()")
+        if warn != "#c6ff00": errs.append(f"app didn't apply chosen color: {warn}")
         if db.get("onboarding", {}).get("level") not in ("reset", "rebuild", "allin"): errs.append("level missing")
         txt = await pg.inner_text("body")
         if "rap" in txt.lower().split() or "17-year-old" in txt: errs.append("personal content leaked into general app")
         for k in ["rhythm", "page", "habits", "fuel", "night"]:
             await pg.click(f'[data-open="{k}"]')
+        txt = await pg.inner_text("body")
+        my_aim = db.get("program", {}).get("aim", "")
+        if not my_aim or my_aim[:40] not in txt: errs.append("tester's own Aim isn't shown on Today")
+        if "storyteller" in txt or "at 17" in txt: errs.append("personal Aim leaked into general app")
         await pg.click('[data-mr="0"]'); await pg.click("#habList [data-toggle]")
         for v in ["fuel", "progress", "setup", "today"]:
             await pg.click(f'nav.tabs [data-v="{v}"]'); await pg.wait_for_timeout(250)
@@ -115,6 +126,11 @@ async def run():
         if "72 cal" not in await pg.inner_text("#sumFuel"): errs.append("food didn't reach recap")
 
         await pg.click('nav.tabs [data-v="setup"]')
+        await pg.click('#accSetup [data-accent="#ff6b1a"]'); await pg.wait_for_timeout(800)
+        db2 = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))
+        if db2["settings"].get("accent") != "#ff6b1a": errs.append("Setup color change not saved")
+        dark_ok = await pg.evaluate("OTWAccent.valid('#202020')")
+        if dark_ok: errs.append("too-dark custom color was accepted")
         await pg.fill("#ci_energy", "5"); await pg.click("#ciSave"); await pg.wait_for_timeout(300)
         await pg.fill("#fbIn", "Love it"); await pg.click("#fbSend"); await pg.wait_for_timeout(300)
         fb = json.loads(await pg.evaluate("localStorage.getItem('__fb')") or "[]")
