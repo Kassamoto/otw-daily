@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome · OTW Daily</title>
+<style>#nl-badge-frame,.nl-badge{display:none!important}</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OTW Daily">
+<meta name="theme-color" content="#000000">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, direct coach; one question at a time
+   IDEA: a guided intake, like a trainer's first session
+   PICTURE: the question itself, large, with big tap targets
+   COLOUR+TYPE: black, white, one electric blue #12B6F8; Unbounded caps + Manrope
+   LAYOUT: one phone column, progress bar on top, Back/Next pinned at the bottom */
+:root{--bg:#000;--card:#111;--line:#2b2b2b;--text:#fff;--muted:#8a8a8a;--acc:#12b6f8;--hd:'Unbounded','Arial Black',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{flex:none;padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{height:36px;width:auto;display:block}
+.step{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.prog{flex:none;height:4px;background:#1c1c1c;margin:0 18px}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{flex:1;overflow-y:auto;padding:26px 18px 30px;max-width:560px;width:100%;margin:0 auto}
+h1{font-family:var(--hd);font-weight:700;text-transform:uppercase;font-size:clamp(22px,6.4vw,30px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-family:var(--hd);font-weight:700;text-transform:uppercase;font-size:14px;margin:26px 0 10px;letter-spacing:.01em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;color:var(--text);border:1.5px solid var(--line);padding:15px 14px;margin-bottom:10px;font:inherit;cursor:pointer;min-height:56px}
+.opt b{display:block;font-weight:800}
+.opt small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.opt .box{width:20px;height:20px;border:2px solid #fff;flex:none}
+.opt.on{border-color:var(--acc);background:#06202b}
+.opt.on .box{background:var(--acc);border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:none;color:var(--text);padding:10px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+.chip.on{border-color:var(--acc);background:var(--acc);color:#000}
+label.f{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+input,select,textarea{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--text);font:inherit;font-size:16px;padding:12px;border-radius:0;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+textarea{resize:vertical;line-height:1.45}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slider{margin-bottom:22px}
+.slider .top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.slider .top span{color:var(--acc);font-family:var(--hd);font-size:14px}
+.slider .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);height:32px}
+footer{flex:none;display:flex;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:2px solid #fff;background:#000}
+.btn{flex:1;min-height:52px;border:1.5px solid #fff;background:#000;color:#fff;font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#000}
+.btn:disabled{opacity:.35}
+.btn.back{flex:0 0 96px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin:18px 0}
+.care{border:1.5px solid var(--acc);padding:16px;margin:8px 0 16px}
+.care p{margin:0 0 10px}
+.care .big{font-family:var(--hd);font-size:20px;color:var(--acc)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
+.msg{max-width:88%;padding:11px 13px;font-size:15.5px;line-height:1.45;white-space:pre-wrap}
+.msg.ai{align-self:flex-start;border-left:3px solid var(--acc);background:#0b0b0b}
+.msg.me{align-self:flex-end;background:#1a1a1a}
+.typing{color:var(--muted);font-size:13px}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{flex:1}
+.send button{flex:none;min-height:48px;padding:0 16px;border:0;background:var(--acc);color:#000;font:inherit;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.06em;cursor:pointer}
+.send button:disabled{opacity:.35}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:8px 0}
+/* plan */
+.jday{font-weight:800;font-size:17px;margin:-2px 0 6px}
+.jday span{color:var(--acc);margin-right:8px;font-family:var(--hd);font-size:13px}
+.badge{display:inline-block;background:var(--acc);color:#000;font-family:var(--hd);font-weight:700;font-size:12px;padding:4px 8px;letter-spacing:.04em;text-transform:uppercase}
+.lvl{font-family:var(--hd);font-size:clamp(34px,11vw,52px);line-height:1;margin:10px 0 6px;text-transform:uppercase}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.kv span{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kv b{text-align:right}
+.aim{font-weight:700;font-size:17px;line-height:1.5;border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin:8px 0}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0;border-top:1px solid var(--line)}
+ul.clean li::before{content:"→ ";color:var(--acc);font-weight:900}
+details{border:1.5px dashed var(--line);padding:12px;margin-top:24px}
+summary{cursor:pointer;font-weight:800;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+details pre{white-space:pre-wrap;font-size:12.5px;color:var(--muted);margin:10px 0 0;font-family:Manrope,sans-serif}
+.proto{font-size:11px;color:#555;text-align:center;margin-top:28px}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header><img alt="Only The Willing" src="data:image/png;base64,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"><span class="step" id="stepLbl"></span></header>
+<div class="prog"><i id="progBar" style="width:0"></i></div>
+<main id="main"></main>
+<footer><button class="btn back" id="backBtn">Back</button><button class="btn pri" id="nextBtn">Next</button></footer>
+
+<script type="module">
+import * as core from "/core.js";
+window.OTW = core;
+window.dispatchEvent(new Event("otw-ready"));
+</script>
+<script>window.otwReady=new Promise(r=>{if(window.OTW)r();else addEventListener("otw-ready",r,{once:true})});</script>
+<script>
+{
+/* ============ State ============ */
+const A={name:"",whys:[],vision:"",chat:[],chatDone:false,chatSkip:false,energy:3,stress:3,mood:3,structure:3,support:3,belief:6,aiAff:[],selftalk:[],ready:"",time:"",tone:"",sex:"m",age:"",ft:"",inch:"",lb:"",act:"1.55",goal:"0",track:"",wake:"07:00",work:"",habits:null,custom:"",aim:""};
+let i=0, aimTouched=false, sample=null, busy=false;
+window.otwReady.then(async()=>{if(!await OTW.currentUser()){location.replace("/");return}sample=OTW.sample;render()});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const WHY=[["reset","Reset my life","Things feel off. I need structure and a clean start."],
+           ["body","Get my body right","Energy, fitness, eating. The physical side first."],
+           ["build","Build something new","A goal, a business, a skill. I need to show up for it."],
+           ["letgo","Let go of something old","A dream, a habit or an identity I've outgrown."],
+           ["unsure","Not sure yet","I just know something has to change."]];
+const TALK=[["behind","I'm behind"],["quit","I always quit"],["late","It's too late for me"],["undisciplined","I'm not disciplined"],["deserve","I don't deserve good things"],["alone","I have to do it all alone"],["notenough","I'm not good enough"]];
+const COUNTER={behind:"I'm exactly where I need to be to start.",quit:"I keep small promises, and they add up.",late:"It's not too late. It's right on time for who I am now.",undisciplined:"Discipline is built one rep at a time, and I'm building it.",deserve:"I am worthy of the life I'm building.",alone:"I let the right people in, and I ask for help.",notenough:"I am enough today, and I'm growing."};
+const HAB_ALL=["Wake on time","No phone first 30 min","Morning rhythm","Stretch 10–15 min","Move 30 min","Deep work 60 min","Eat well / hit protein","Read 10 pages","Night log","Drink 8 cups of water"];
+const LEVELS={
+  reset:{name:"Reset",rhythm:5,habits:["Wake on time","Morning rhythm","Night log"],fuel:"Water only",tone:"gentle",why:"Start small and win every day. Consistency first, intensity later."},
+  rebuild:{name:"Rebuild",rhythm:10,habits:["Wake on time","No phone first 30 min","Morning rhythm","Move 30 min","Read 10 pages","Night log"],fuel:"Calories",tone:"steady",why:"A balanced build: six habits, a daily page, and a simple calorie target."},
+  allin:{name:"All in",rhythm:15,habits:["Wake on time","No phone first 30 min","Morning rhythm","Stretch 10–15 min","Move 30 min","Deep work 60 min","Eat well / hit protein","Read 10 pages","Night log"],fuel:"Calories + macros",tone:"direct",why:"The full system: nine habits, a 15-minute rhythm, and complete fuel tracking."}};
+const TONES={gentle:["Gentle","Encouraging. Celebrates small wins."],steady:["Steady","Clear and calm. Holds you to the plan."],direct:["Direct","No fluff. Calls it like it is."]};
+
+/* ============ Scoring ============ */
+function score(){
+  const check=(A.energy+(6-A.stress)+A.mood+A.structure+A.support)/5; // 1..5, higher = more capacity
+  const ready={curious:0,try:1,allin:2}[A.ready]??1;
+  const time={"10":0,"30":1,"45":2}[A.time]??1;
+  const belief=A.belief/10; // 0.1..1
+  let pts=ready*2+time*2+belief*2+(check-1)/4*2; // 0..10
+  let lvl=pts<3.6?"reset":pts<7?"rebuild":"allin";
+  const flags=[];
+  if(check<2.2&&lvl!=="reset"){lvl="reset";flags.push("Low check-in average → start lighter");}
+  if(A.ready==="curious"&&lvl==="allin"){lvl="rebuild";flags.push("Curious, not committed → capped at Rebuild");}
+  return {lvl,pts:Math.round(pts*10)/10,check:Math.round(check*10)/10,flags};
+}
+function fuel(){
+  const age=+A.age, inches=(+A.ft||0)*12+(+A.inch||0), lb=+A.lb;
+  if(!age||!inches||!lb)return null;
+  const kg=lb*0.4536, cm=inches*2.54;
+  const bmr=10*kg+6.25*cm-5*age+(A.sex==="m"?5:-161);
+  const cal=Math.max(A.sex==="m"?1500:1200,Math.round((bmr*(+A.act)+(+A.goal))/10)*10);
+  const p=Math.round(Math.min(lb*0.8,cal*0.35/4));
+  return {cal,p,bmr:Math.round(bmr)};
+}
+function draftAim(){
+    const opener={reset:"I am rebuilding my life one day at a time.",body:"I am becoming strong, energized and at home in my body.",build:"I am building something real, and I show up for it every day.",letgo:"I keep the fire I've always had and give it a better home.",unsure:"I am becoming who I'm meant to be, one small promise at a time."}[A.whys[0]]||"I am becoming who I'm meant to be.";
+  return `${opener} I am grateful for who I'm becoming, and every day I keep my word to myself.`;
+}
+function affirmations(){
+  if(A.aiAff.length)return A.aiAff.slice(0,4);
+  const out=A.selftalk.map(k=>COUNTER[k]).filter(Boolean);
+  const base={reset:"Every day I choose a clean start.",body:"My body keeps the promises my mind makes.",build:"The work I do creates real value.",letgo:"I release what no longer fits who I'm becoming.",unsure:"I don't need every answer to take the next step."}[A.whys[0]];
+  if(base)out.unshift(base);
+  out.push("I am becoming who I'm meant to be, and it's already happening.");
+  return [...new Set(out)].slice(0,4);
+}
+
+/* ============ AI coach ============ */
+const userTurns=()=>A.chat.filter(m=>m.role==="user").length;
+const MAXTURNS=4;
+function coachBrief(){
+  const whys=A.whys.map(k=>(WHY.find(w=>w[0]===k)||[,k])[1]).join(" + ");
+  return `You are the intake coach for Only The Willing, a 30-day program whose mission is to energize and empower. It works through the subconscious mind and daily repetition: a written Aim read aloud morning and night, affirmations, mental rehearsal, and small daily proof actions that build a new identity.
+You are talking with ${A.name.trim()||"a new member"}. They said they're here to: ${whys}.
+Your job: understand what they want to change and why it matters to them, in about ${MAXTURNS} short exchanges. Ask ONE question at a time, at most 2 short sentences. Be warm, direct, curious and energizing. No clichés, no therapy-speak, no lists, no emoji. Briefly reflect a specific word or image they used before asking the next thing. Over the conversation, explore: what they want to change, what life looks and feels like in 30 days when it's working, what has gotten in the way before, and why now.
+If they say they are in crisis or thinking about hurting themselves, respond with care, tell them they can call or text 988 (in the US) or local emergency services any time, and do not continue the coaching questions.
+Reply with only your next message to them.`;
+}
+function chatHTML(){return A.chat.map(m=>`<div class="msg ${m.role==="user"?"me":"ai"}">${esc(m.content)}</div>`).join("")+(busy?`<div class="msg ai typing" id="live">…</div>`:"")}
+function paintChat(){const log=$("#chatLog");if(!log)return;log.innerHTML=chatHTML();$("#main").scrollTop=$("#main").scrollHeight}
+async function coachSay(extra){
+  busy=true;paintChat();refresh();
+  // turns must alternate and end on the user: fold the brief into the first user turn
+  const conv=[{role:"user",content:coachBrief()+"\n\nStart with a short, warm first question."}];
+  for(const m of A.chat){const last=conv[conv.length-1];if(last.role===m.role)last.content+="\n\n"+m.content;else conv.push({role:m.role,content:m.content})}
+  if(extra)conv[conv.length-1].content+="\n\n["+extra+"]";
+  try{
+    const r=await sample(conv,{modelTier:"default",onText:({text})=>{const l=$("#live");if(l)l.textContent=text}});
+    A.chat.push({role:"assistant",content:(r.text||"").trim()});
+  }catch(e){
+    A.chat.push({role:"assistant",content:e&&e.code==="rate_limited"?"I need a moment. Try again in a minute, or write it yourself below.":"I couldn't connect just now. You can write it yourself instead."});
+    if(!(e&&e.code==="rate_limited"))A.chatSkip=true;
+  }
+  busy=false;
+  if(userTurns()>=MAXTURNS)A.chatDone=true;
+  render();
+}
+function startChat(){
+  const sb=$("#sendBtn"),ci=$("#chatIn");
+  if(sb){sb.disabled=busy;sb.onclick=send;ci.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};if(!busy)ci.focus()}
+  const sk=$("#skipChat");if(sk)sk.onclick=()=>{A.chatSkip=true;render()};
+  const bc=$("#backToChat");if(bc)bc.onclick=()=>{A.chatSkip=false;render()};
+  if(sample&&!A.chatSkip&&!A.chat.length&&!busy)coachSay();
+  $("#main").scrollTop=$("#main").scrollHeight;
+}
+function send(){
+  const ci=$("#chatIn");const t=(ci.value||"").trim();if(!t||busy)return;
+  A.chat.push({role:"user",content:t.slice(0,800)});
+  if(userTurns()>=MAXTURNS)coachSay("That was their last answer. Thank them in one or two sentences, reflect the heart of what they shared, and tell them you have what you need to build their plan. No question.");
+  else coachSay();
+}
+async function writeAim(force){
+  const rw=$("#rewriteAim");if(rw)rw.onclick=()=>{aimTouched=false;writeAim(true)};
+  if(!sample||busy||(!force&&(A.aim||aimTouched)))return;
+  busy=true;render();
+  const talk=A.chat.map(m=>(m.role==="user"?"THEM: ":"COACH: ")+m.content).join("\n")||("THEM: "+A.vision);
+  const talkMap=A.selftalk.map(k=>(TALK.find(t=>t[0]===k)||[,k])[1]);
+  const prompt=`Write a personal Aim and affirmations for a new member of Only The Willing, a 30-day program (mission: to energize and empower) built on the subconscious mind and daily repetition. They will read the Aim aloud every morning and night.
+Name: ${A.name}. Here for: ${A.whys.join(", ")}. Readiness: ${A.ready}. Belief they can change: ${A.belief}/10. Coaching tone they chose: ${A.tone}.
+Negative self-talk they recognized: ${talkMap.join("; ")||"none"}.
+Their intake conversation:
+${talk}
+
+How the Aim works: in this method (Napoleon Hill's definite aim, Joseph Murphy's subconscious mind, Joe Dispenza's future self), you state who you are becoming as if it is already true, and feel it with gratitude, so the subconscious accepts it. A growth mindset sits underneath: who they are is built daily, by repetition.
+Rules for the Aim:
+- Synthesize. Capture the core desire and the identity behind it. Do NOT repeat incidental details, objects, names or stories from the conversation; distill what they mean.
+- 1 or 2 sentences, 20 to 35 words total. It must read aloud naturally in about 10 seconds, with a rhythm they can say from memory.
+- First person, present tense, as if already true. Carry a feeling (gratitude, calm power, energy), not a checklist.
+- Grounded and believable for someone at ${A.belief}/10 belief; inspiring, never hype. No clichés ("best version of myself", "unstoppable", "journey", "manifest"), no em dashes.
+Style only (do not copy): "I am grateful to wake up with energy and purpose. Every day I keep my word to myself, and my life rises to meet me."
+Rules for affirmations: exactly 3, each under 12 words, first person, present tense, felt as already true. Where possible, each one quietly answers one of their negative self-talk lines without repeating it.
+${force?"Write a noticeably different version from: "+A.aim:""}
+Return only JSON: {"aim": string, "affirmations": [string, string, string]}`;
+  try{
+    const v=await sample.json(prompt,{modelTier:"default"});
+    if(v&&v.aim){A.aim=String(v.aim).slice(0,600);A.aiAff=(v.affirmations||[]).map(x=>String(x).slice(0,140)).slice(0,3)}
+  }catch(e){if(!A.aim)A.aim=draftAim()}
+  busy=false;render();
+}
+
+/* ============ Screens ============ */
+const opt=(group,val,title,sub,on)=>`<button class="opt${on?" on":""}" data-set="${group}" data-val="${esc(val)}"><span class="box"></span><span><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></button>`;
+const optm=(group,val,title,sub,on)=>`<button class="opt${on?" on":""}" data-tog="${group}" data-val="${esc(val)}"><span class="box"></span><span><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span></button>`;
+const chip=(group,val,label,on)=>`<button class="chip${on?" on":""}" data-tog="${group}" data-val="${esc(val)}">${esc(label)}</button>`;
+const slider=(key,label,lo,hi)=>`<div class="slider"><div class="top">${esc(label)}<span id="v_${key}">${A[key]}</span></div><input type="range" min="1" max="5" step="1" value="${A[key]}" data-range="${key}" aria-label="${esc(label)}"><div class="ends"><span>${esc(lo)}</span><span>${esc(hi)}</span></div></div>`;
+
+const S=[
+ {id:"welcome",nav:"Let's begin",ok:()=>true,html:()=>`
+   <h1>To energize and empower.</h1>
+   <p class="sub">A few honest questions, about 3 minutes. Your answers shape a 30-day plan built on one idea: what you repeat every day becomes who you are.</p>
+   <div class="note">This is a check-in, not a diagnosis. Prototype: answers stay on this screen and aren't saved anywhere.</div>`},
+ {id:"name",ok:()=>A.name.trim().length>0,html:()=>`
+   <h1>What should we call you?</h1><p class="sub">First name is fine.</p>
+   <input id="nameIn" data-bind="name" value="${esc(A.name)}" placeholder="Your name" autocomplete="given-name">`},
+ {id:"why",ok:()=>A.whys.length>0,html:()=>`
+   <h1>What brings you here, ${esc(A.name.trim()||"friend")}?</h1><p class="sub">Pick all that apply.</p>
+   ${WHY.map(w=>optm("whys",w[0],w[1],w[2],A.whys.includes(w[0]))).join("")}`},
+ {id:"talk",ok:()=>A.chatDone||A.chatSkip||(!sample&&A.vision.trim().length>0)||userTurns()>=2,after:startChat,html:()=>{
+   if(!sample||A.chatSkip)return `
+   <h1>Picture 30 days from now.</h1><p class="sub">What's different? A sentence or two, in your own words.</p>
+   <textarea data-bind="vision" rows="4" placeholder="e.g. I wake up early, my body feels strong, and my days have a rhythm">${esc(A.vision)}</textarea>
+   ${sample?`<button class="link" id="backToChat">Talk it through instead</button>`:""}`;
+   return `
+   <h1>Let's talk it through.</h1><p class="sub">A few quick questions so your plan sounds like you. Answer however feels natural.</p>
+   <div class="chat" id="chatLog">${chatHTML()}</div>
+   ${A.chatDone?`<div class="note">Got it. Tap Next when you're ready.</div>`:`
+   <div class="send"><textarea id="chatIn" rows="2" placeholder="Type your answer…"></textarea><button id="sendBtn">Send</button></div>`}
+   ${A.chatDone?"":`<button class="link" id="skipChat">I'd rather just write it</button>`}`}},
+ {id:"check",ok:()=>true,html:()=>`
+   <h1>How are you, really?</h1><p class="sub">Over the last two weeks. There are no wrong answers.</p>
+   ${slider("energy","Energy","Running on empty","Full tank")}
+   ${slider("stress","Stress","Calm","Overwhelmed")}
+   ${slider("mood","Mood","Low","Good")}
+   ${slider("structure","Structure in your days","Chaos","Solid routine")}
+   ${slider("support","People in your corner","On my own","Strong support")}`},
+ {id:"belief",ok:()=>true,html:()=>`
+   <h1>How much do you believe you can change?</h1><p class="sub">Your subconscious runs on what you believe. Be honest; this is your starting line, not a grade.</p>
+   <div class="slider"><div class="top">Belief<span id="v_belief">${A.belief}/10</span></div><input type="range" min="1" max="10" value="${A.belief}" data-range="belief" aria-label="Belief"><div class="ends"><span>Not really</span><span>Completely</span></div></div>
+   <h2>What do you catch yourself thinking?</h2><p class="sub">Tap any that sound familiar. We'll write affirmations that answer them.</p>
+   <div class="chips">${TALK.map(t=>chip("selftalk",t[0],t[1],A.selftalk.includes(t[0]))).join("")}</div>`},
+ {id:"ready",ok:()=>!!A.ready&&!!A.time,html:()=>`
+   <h1>How ready are you?</h1>
+   ${opt("ready","curious","Curious","I want to see what this is.",A.ready==="curious")}
+   ${opt("ready","try","Ready to try","I'll put in real effort.",A.ready==="try")}
+   ${opt("ready","allin","All in","No excuses. Give me the full system.",A.ready==="allin")}
+   <h2>Time you can give each day</h2>
+   ${opt("time","10","About 10 minutes","",A.time==="10")}
+   ${opt("time","30","20–30 minutes","",A.time==="30")}
+   ${opt("time","45","45 minutes or more","",A.time==="45")}`},
+ {id:"tone",ok:()=>true,html:()=>{const rec=LEVELS[score().lvl].tone;if(!A.tone)A.tone=rec;return `
+   <h1>How do you want to be coached?</h1><p class="sub">We picked one based on your answers. Change it if it doesn't feel right.</p>
+   ${Object.entries(TONES).map(([k,t])=>opt("tone",k,t[0]+(k===rec?"  · recommended":""),t[1],A.tone===k)).join("")}`}},
+ {id:"body",ok:()=>!!A.track&&(A.track==="none"||(+A.age>0&&+A.ft>0&&+A.lb>0)),html:()=>`
+   <h1>Fuel</h1><p class="sub">Food is part of the reset. How much do you want to track?</p>
+   ${opt("track","none","Not now","Just water. Add food later.",A.track==="none")}
+   ${opt("track","cal","Calories","A daily target, nothing more.",A.track==="cal")}
+   ${opt("track","macros","Calories + protein","The full picture.",A.track==="macros")}
+   ${A.track&&A.track!=="none"?`
+   <div class="row2"><div><label class="f">Sex</label><select data-bind="sex"><option value="m"${A.sex==="m"?" selected":""}>Male</option><option value="f"${A.sex==="f"?" selected":""}>Female</option></select></div>
+   <div><label class="f">Age</label><input data-bind="age" type="number" inputmode="numeric" value="${esc(A.age)}"></div>
+   <div><label class="f">Height (ft)</label><input data-bind="ft" type="number" inputmode="numeric" value="${esc(A.ft)}"></div>
+   <div><label class="f">Height (in)</label><input data-bind="inch" type="number" inputmode="numeric" value="${esc(A.inch)}"></div>
+   <div><label class="f">Weight (lb)</label><input data-bind="lb" type="number" inputmode="decimal" value="${esc(A.lb)}"></div>
+   <div><label class="f">Activity</label><select data-bind="act"><option value="1.2"${A.act==="1.2"?" selected":""}>Mostly sitting</option><option value="1.375"${A.act==="1.375"?" selected":""}>Lightly active</option><option value="1.55"${A.act==="1.55"?" selected":""}>On my feet / train 3–5×</option><option value="1.725"${A.act==="1.725"?" selected":""}>Very active</option></select></div></div>
+   <label class="f">Goal</label><select data-bind="goal"><option value="-500"${A.goal==="-500"?" selected":""}>Lose ~1 lb / week</option><option value="-250"${A.goal==="-250"?" selected":""}>Lose ~0.5 lb / week</option><option value="0"${A.goal==="0"?" selected":""}>Maintain</option><option value="250"${A.goal==="250"?" selected":""}>Gain ~0.5 lb / week</option></select>`:""}`},
+ {id:"day",ok:()=>!!A.work,html:()=>`
+   <h1>What does your day look like?</h1>
+   <label class="f">Usual wake-up time</label><input type="time" data-bind="wake" value="${esc(A.wake)}">
+   <h2>When do you work?</h2>
+   ${opt("work","day","Daytime","Mornings and afternoons are busy.",A.work==="day")}
+   ${opt("work","night","Evenings / nights","Mornings are mine.",A.work==="night")}
+   ${opt("work","varies","It changes","Shifts, school or no set schedule.",A.work==="varies")}`},
+ {id:"habits",ok:()=>(A.habits||[]).length>=2,html:()=>{if(!A.habits)A.habits=[...LEVELS[score().lvl].habits];return `
+   <h1>Your non-negotiables</h1><p class="sub">We picked ${A.habits.length} for your level. Tap to add or remove. Fewer done daily beats more done sometimes.</p>
+   ${HAB_ALL.map(h=>opt("habit",h,h,"",A.habits.includes(h))).join("")}
+   <label class="f">Add your own (optional)</label><input data-bind="custom" value="${esc(A.custom)}" placeholder="e.g. Pray, practice guitar, call mom">`}},
+ {id:"aim",ok:()=>!busy&&A.aim.trim().length>10,after:writeAim,html:()=>{if(!aimTouched&&!A.aim)A.aim=sample?"":draftAim();return `
+   <h1>Your Aim</h1><p class="sub">Your daily declaration, read aloud morning and night. Written from what you shared; make it yours.</p>
+   ${busy&&!A.aim?`<div class="typing" id="aimWait">Writing your Aim…</div>`:""}
+   <textarea data-bind="aim" id="aimIn" rows="3">${esc(A.aim)}</textarea>
+   ${sample?`<button class="link" id="rewriteAim">Write a different version</button>`:""}
+   <div class="note">Say it like it's already true, and feel it for a breath. About 10 seconds, twice a day.</div>`}},
+ {id:"plan",nav:"Start Day 1",ok:()=>true,html:()=>{
+   const sc=score(), L=LEVELS[sc.lvl], f=fuel(), tone=TONES[A.tone||L.tone][0];
+   const habits=[...A.habits, ...(A.custom.trim()?[A.custom.trim()]:[])];
+   const fuelLine=A.track==="none"||!f?"Water: 8 cups":A.track==="cal"?`${f.cal.toLocaleString()} cal / day`:`${f.cal.toLocaleString()} cal · ${f.p}g protein`;
+   return `
+   <span class="badge">Your plan</span>
+   <div class="lvl">${esc(L.name)}</div>
+   <p class="sub" style="margin-bottom:12px">${esc(L.why)}</p>
+   <div class="kv"><span>Morning rhythm</span><b>${L.rhythm} min, before the phone</b></div>
+   <div class="kv"><span>Coaching</span><b>${esc(tone)}</b></div>
+   <div class="kv"><span>Fuel</span><b>${esc(fuelLine)}</b></div>
+   <div class="kv"><span>Wake</span><b>${esc(A.wake)}</b></div>
+   <h2>Your Aim</h2><div class="aim">${esc(A.aim)}</div>
+   <h2>Your ${habits.length} non-negotiables</h2><ul class="clean">${habits.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+   <h2>Your first affirmations</h2><ul class="clean">${affirmations().map(a=>`<li>${esc(a)}</li>`).join("")}</ul>
+   <h2>Your journal</h2><div class="jday"><span>Day 1</span>The story I tell</div><p class="sub">Write your story in 10 sentences the way you'd tell it on a bad day. Then circle every verdict. Tomorrow we start rewriting it.</p>
+   <details><summary>Proof notes: how this plan was picked</summary><pre>${esc(
+`Commitment score: ${sc.pts} / 10  (Reset < 3.6 ≤ Rebuild < 7 ≤ All in)
+Check-in average: ${sc.check} / 5  (stress counted in reverse)
+Ready: ${A.ready} · Time: ${A.time} min · Belief: ${A.belief}/10
+${sc.flags.length?"Overrides: "+sc.flags.join("; "):"No overrides"}
+Why: ${A.whys.join(", ")}
+Aim source: ${A.aiAff.length?"AI conversation":"template"} · chat turns: ${userTurns()}
+Self-talk: ${A.selftalk.join(", ")||"none"}
+Work: ${A.work}${f?` · BMR ${f.bmr} · activity ×${A.act} · goal ${A.goal}`:""}`)}</pre></details>
+   <p class="proto" id="saveNote"></p>`}}
+];
+
+/* ============ Engine ============ */
+const visible=()=>S.filter(s=>!s.skip||!s.skip());
+function render(){
+  const V=visible(); if(i>=V.length)i=V.length-1;
+  const s=V[i];
+  $("#main").innerHTML=s.html(); $("#main").scrollTop=0;
+  $("#stepLbl").textContent=i===0?"Welcome":s.id==="plan"?"Your plan":`${i} of ${V.length-2}`;
+  $("#progBar").style.width=(i/(V.length-1)*100)+"%";
+  $("#backBtn").style.display=i===0?"none":"";
+  $("#nextBtn").textContent=s.nav||"Next";
+  refresh();
+  const r=$("#restart"); if(r)r.onclick=e=>{e.preventDefault();location.reload()};
+  if(s.after)s.after();
+}
+function refresh(){const s=visible()[i];$("#nextBtn").disabled=busy||!s.ok();}
+$("#main").addEventListener("click",e=>{
+  const o=e.target.closest("[data-set]");
+  if(o){const g=o.dataset.set,v=o.dataset.val;
+    if(g==="habit"){const k=A.habits.indexOf(v);if(k>=0)A.habits.splice(k,1);else A.habits.push(v)}
+    else{A[g]=v; if(g==="ready"||g==="time"){A.habits=null;A.tone=""} }
+    const y=$("#main").scrollTop;render();$("#main").scrollTop=y;return}
+  const c=e.target.closest("[data-tog]");
+  if(c){const arr=A[c.dataset.tog],v=c.dataset.val,k=arr.indexOf(v);if(k>=0)arr.splice(k,1);else arr.push(v);c.classList.toggle("on",k<0);if(c.dataset.tog==="whys"){aimTouched=false;A.aim="";A.aiAff=[]}refresh()}
+});
+$("#main").addEventListener("input",e=>{
+  const b=e.target.dataset.bind, r=e.target.dataset.range;
+  if(b){A[b]=e.target.value;if(b==="aim")aimTouched=true;if(b==="vision"||b==="why")aimTouched=false;refresh()}
+  if(r){A[r]=+e.target.value;$("#v_"+r).textContent=r==="belief"?A[r]+"/10":A[r];A.habits=null;A.tone="";refresh()}
+});
+$("#main").addEventListener("change",e=>{if(e.target.tagName==="SELECT"){A[e.target.dataset.bind]=e.target.value;if(e.target.dataset.bind){}refresh()}});
+$("#main").addEventListener("change",e=>{if(e.target.dataset.set===undefined&&e.target.closest('[data-bind="track"]')){} });
+
+async function finish(){
+  if(busy)return;busy=true;refresh();$("#saveNote").textContent="Saving your plan…";
+  const sc=score(),L=LEVELS[sc.lvl],f=fuel(),now=new Date();
+  const today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const habits=[...(A.habits||L.habits),...(A.custom.trim()?[A.custom.trim()]:[])];
+  const cal=f?f.cal:2200,p=f?f.p:150,fat=Math.round(cal*0.28/9),carb=Math.max(0,Math.round((cal-p*4-fat*9)/4));
+  const ci={date:today,energy:A.energy,stress:A.stress,mood:A.mood,belief:A.belief};
+  try{
+    await Promise.all([
+      OTW.Store.set("program",{start:today,aim:A.aim.trim()}),
+      OTW.Store.set("habits",{list:habits.map((n,k)=>({id:"o"+k+Math.random().toString(36).slice(2,6),name:n.slice(0,60),created:today})),log:{}}),
+      OTW.Store.set("settings",{goal:cal,p,c:carb,f:fat,water:8,track:A.track||"none"}),
+      OTW.Store.set("checkins",{day0:ci,latest:ci}),
+    ]);
+    await OTW.Store.set("onboarding",{completed:now.toISOString(),level:sc.lvl,score:sc.pts,whys:A.whys,tone:A.tone||L.tone,rhythm:L.rhythm,wake:A.wake,affirmations:affirmations()});
+    location.replace("/app.html");
+  }catch(e){console.warn(e);busy=false;refresh();$("#saveNote").textContent="Couldn't save. Check your connection and tap Start Day 1 again."}
+}
+$("#nextBtn").onclick=()=>{const V=visible();if(busy||!V[i].ok())return;if(V[i].id==="plan"){finish();return}i++;render()};
+$("#backBtn").onclick=()=>{if(i>0){i--;render()}};
+render();
+}
+</script>
+</body>
+</html>

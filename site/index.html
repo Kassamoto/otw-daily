@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OTW Daily · Sign in</title>
+<style>#nl-badge-frame,.nl-badge{display:none!important}</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OTW Daily">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--line:#2b2b2b;--muted:#8a8a8a;--blue:#12b6f8}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font-family:Manrope,system-ui,sans-serif;font-size:15px}
+main{max-width:420px;margin:0 auto;padding:48px 22px 40px}
+img{height:46px;width:auto;display:block}
+h1{font-family:Unbounded,'Arial Black',sans-serif;text-transform:uppercase;font-size:24px;line-height:1.15;margin:28px 0 6px}
+.sub{color:var(--muted);margin:0 0 26px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+input[type=email],input[type=password]{width:100%;font:inherit;font-size:16px;color:#fff;background:#111;border:1px solid var(--line);padding:12px;outline:none;border-radius:0}
+input:focus{border-color:#fff}
+.consent{display:none;margin-top:20px;border:1px solid var(--line);padding:14px;font-size:13px;line-height:1.5;color:#cfcfcf}
+.consent ul{margin:6px 0 10px;padding-left:18px}
+.consent label{display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:14px;color:#fff;font-weight:600;margin:0}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--blue)}
+.signup .consent{display:block}
+button{font:inherit;cursor:pointer;border:0}
+.go{margin-top:22px;width:100%;padding:14px;background:#fff;color:#000;font-family:Unbounded,sans-serif;font-weight:700;text-transform:uppercase;font-size:14px}
+.go:disabled{opacity:.4}
+.swap{margin-top:16px;background:none;color:var(--muted);text-decoration:underline;padding:4px 0}
+.msg{margin-top:14px;min-height:20px;font-size:14px;color:var(--blue)}
+.foot{margin-top:40px;color:#555;font-size:12px}
+</style>
+</head>
+<body>
+<main id="main">
+  <img alt="Only The Willing" src="data:image/png;base64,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">
+  <h1 id="title">Sign in</h1>
+  <p class="sub" id="sub">To energize and empower. Welcome back.</p>
+  <form id="f" novalidate>
+    <label for="em">Email</label>
+    <input type="email" id="em" autocomplete="email" required>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" minlength="8" required>
+    <div class="consent">
+      This is an early pilot of OTW Daily.
+      <ul>
+        <li>Your entries are private. Only you can read them.</li>
+        <li>Kassam sees anonymous totals only (sign-ups, streaks, check-in averages) to improve the program.</li>
+        <li>AI features send what you type to Anthropic's Claude to write a reply. It isn't used to train their models.</li>
+        <li>This is coaching, not medical or mental-health care. If you're in crisis, call or text 988 (US).</li>
+        <li>You can delete all your data anytime in Setup.</li>
+      </ul>
+      <label><input type="checkbox" id="ok"> I'm 18 or older and I agree.</label>
+    </div>
+    <button class="go" id="go" type="submit">Sign in</button>
+  </form>
+  <button class="swap" id="swap" type="button">New here? Create an account</button>
+  <div class="msg" id="msg" role="status"></div>
+  <p class="foot">Only The Willing · Pilot</p>
+</main>
+<script type="module">
+import { sb, Store, currentUser } from "/core.js";
+const $=s=>document.querySelector(s);
+let signup=false;
+async function route(){
+  const ob=await Store.get("onboarding").catch(()=>null);
+  location.replace(ob&&ob.completed?"/app.html":"/onboarding.html");
+}
+function mode(up){
+  signup=up;$("#main").classList.toggle("signup",up);
+  $("#title").textContent=up?"Create your account":"Sign in";
+  $("#sub").textContent=up?"To energize and empower. It takes 5 minutes to set up your 30 days.":"To energize and empower. Welcome back.";
+  $("#go").textContent=up?"Create account":"Sign in";
+  $("#swap").textContent=up?"Have an account? Sign in":"New here? Create an account";
+  $("#pw").autocomplete=up?"new-password":"current-password";
+  $("#msg").textContent="";
+}
+$("#swap").onclick=()=>mode(!signup);
+$("#f").onsubmit=async e=>{
+  e.preventDefault();
+  const email=$("#em").value.trim(),password=$("#pw").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#msg").textContent="Enter a valid email.";return}
+  if(password.length<8){$("#msg").textContent="Password needs at least 8 characters.";return}
+  if(signup&&!$("#ok").checked){$("#msg").textContent="Please check the box to continue.";return}
+  $("#go").disabled=true;$("#msg").textContent=signup?"Creating your account…":"Signing in…";
+  try{
+    const {data,error}=signup
+      ?await sb.auth.signUp({email,password,options:{data:{consent:new Date().toISOString()}}})
+      :await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    if(!data.session){$("#msg").textContent="Check your email to confirm, then sign in.";$("#go").disabled=false;return}
+    await route();
+  }catch(err){
+    const m=String(err&&err.message||"");
+    $("#msg").textContent=/invalid login/i.test(m)?"Email or password doesn't match.":/already registered/i.test(m)?"That email already has an account. Sign in instead.":m||"Something went wrong. Try again.";
+    $("#go").disabled=false;
+  }
+};
+if(new URLSearchParams(location.search).has("deleted"))$("#msg").textContent="Your data was deleted.";
+if(new URLSearchParams(location.search).has("join"))mode(true);
+if(await currentUser())route();
+</script>
+</body>
+</html>
