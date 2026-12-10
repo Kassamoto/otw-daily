@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OTW Daily</title>
 <style>#nl-badge-frame,.nl-badge{display:none!important}</style>
+<script src="/accent.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,6 +385,11 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <div id="checkOut" class="small muted">Checks sync, saved data and habit history.</div>
     </div>
     <div class="card">
+      <h3>Your color</h3>
+      <div class="small muted" style="margin-top:4px">Your highlight across the app.</div>
+      <div id="accSetup"></div>
+    </div>
+    <div class="card">
       <h3>Weekly check-in</h3>
       <div class="small muted" style="margin-top:4px">Same four questions as Day 0, so you can see what's moving. Takes 20 seconds.</div>
       <div id="ciBox"></div>
@@ -560,7 +566,7 @@ let lastSaved=0;
 function markSaved(){lastSaved=Date.now();const n=$("#savedNote");if(n)n.textContent="Saved "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
 
 /* ================= State ================= */
-const DEFAULT_SETTINGS={goal:2200,p:150,c:220,f:75,water:8};
+const DEFAULT_SETTINGS={goal:2200,p:150,c:220,f:75,water:8,accent:"#12b6f8"};
 let settings={...DEFAULT_SETTINGS};
 let foods={mine:[],recent:[]};
 let H={list:[],log:{}};        // habits + check log
@@ -1054,7 +1060,7 @@ function ciVal(k){const s=$("#ci_"+k);return s?+s.value:3}
 function renderCheckin(){
   const base=CK.latest||CK.day0||{};
   $("#ciBox").innerHTML=CI.map(([k,l,lo,hi])=>{const max=k==="belief"?10:5,v=base[k]??(k==="belief"?5:3);
-    return `<label class="f" for="ci_${k}">${l} <b id="civ_${k}">${v}</b>/${max}</label><input type="range" id="ci_${k}" min="1" max="${max}" value="${v}" style="width:100%;accent-color:#12b6f8"><div class="small muted" style="display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></div>`}).join("");
+    return `<label class="f" for="ci_${k}">${l} <b id="civ_${k}">${v}</b>/${max}</label><input type="range" id="ci_${k}" min="1" max="${max}" value="${v}" style="width:100%;accent-color:var(--warn)"><div class="small muted" style="display:flex;justify-content:space-between"><span>${lo}</span><span>${hi}</span></div>`}).join("");
   const d0=CK.day0,lt=CK.latest;
   $("#ciCompare").innerHTML=d0&&lt&&lt.date!==d0.date?"Since Day 0: "+CI.map(([k,l])=>{const d=(lt[k]||0)-(d0[k]||0);return `${l.split(" ")[0]} ${d>0?"+":""}${d}`}).join(" · "):d0?"Day 0 saved "+esc(d0.date)+".":"";
 }
@@ -1067,7 +1073,12 @@ $("#signOut").onclick=async()=>{try{localStorage.clear()}catch(e){}await OTW.sb.
 let delArmed=false;
 $("#delAll").onclick=async()=>{if(!delArmed){delArmed=true;$("#delAll").textContent="Tap again to delete everything";setTimeout(()=>{delArmed=false;$("#delAll").textContent="Delete all my data"},5000);return}
   try{await OTW.Store.deleteAll();try{localStorage.clear()}catch(e){}await OTW.sb.auth.signOut();location.replace("/?deleted=1")}catch(e){toast("Couldn't delete. Try again.")}};
+function renderAccentSetup(){
+  const box=$("#accSetup");box.innerHTML=OTWAccent.picker(settings.accent||OTWAccent.DEFAULT);
+}
+OTWAccent.wire($("#accSetup"),hex=>{settings.accent=hex;saveLater("settings",()=>settings,500)});
 async function loadPilot(){
+  renderAccentSetup();
   const c=await Store.get("checkins");if(c)CK={day0:c.day0||null,latest:c.latest||null};renderCheckin();
   const u=await OTW.currentUser();if(u)$("#acctEmail").textContent="Signed in as "+u.email;
 }
@@ -1122,6 +1133,7 @@ async function boot(){
   sample=OTW.sample;
   const [s,f,h,p]=await Promise.all([Store.get("settings"),Store.get("foods"),Store.get("habits"),Store.get("program")]);
   if(s)settings={...DEFAULT_SETTINGS,...s};
+  OTWAccent.apply(settings.accent);
   if(f)foods={mine:f.mine||[],recent:f.recent||[]};
   if(h&&Array.isArray(h.list))H={list:h.list,log:h.log||{}};
   else{H={list:DEFAULT_HABITS.map((x,i)=>({id:"d"+i+uid().slice(0,4),name:x[0],created:todayKey()})),log:{}};Store.set("habits",H)}
