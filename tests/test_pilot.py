@@ -106,6 +106,10 @@ async def run():
         if "rap" in txt.lower().split() or "17-year-old" in txt: errs.append("personal content leaked into general app")
         for k in ["rhythm", "page", "habits", "fuel", "night"]:
             await pg.click(f'[data-open="{k}"]')
+        txt = await pg.inner_text("body")
+        my_aim = db.get("program", {}).get("aim", "")
+        if not my_aim or my_aim[:40] not in txt: errs.append("tester's own Aim isn't shown on Today")
+        if "storyteller" in txt or "at 17" in txt: errs.append("personal Aim leaked into general app")
         await pg.click('[data-mr="0"]'); await pg.click("#habList [data-toggle]")
         for v in ["fuel", "progress", "setup", "today"]:
             await pg.click(f'nav.tabs [data-v="{v}"]'); await pg.wait_for_timeout(250)
