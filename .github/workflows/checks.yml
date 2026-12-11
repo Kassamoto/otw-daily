@@ -29,3 +29,6 @@ jobs:
 
       - name: Run the full app test (sign up → onboarding → log → sign out)
         run: python tests/test_pilot.py
+
+      - name: Run the admin dashboard test
+        run: python tests/test_admin.py
