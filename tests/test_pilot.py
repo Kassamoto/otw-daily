@@ -154,6 +154,22 @@ async def run():
         if not any(k.startswith("d-") for k in db): errs.append("day doc not saved")
         await pg.screenshot(path="/tmp/pilot_setup.png", full_page=False)
 
+        # automatic check-in: pretend they started 4 days ago (Day 5) and logged today
+        await pg.evaluate("""(()=>{const db=JSON.parse(localStorage.getItem('__mockdb'));
+          const d=new Date(Date.now()-4*864e5),p=n=>String(n).padStart(2,'0');
+          db.program.start=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+          localStorage.setItem('__mockdb',JSON.stringify(db))})()""")
+        await pg.goto(base + "/app.html"); await pg.wait_for_timeout(1500)
+        if not await pg.locator('#notes [data-ci="5"]').count(): errs.append("Day 5 check-in not shown")
+        if os.environ.get("SHOT2"): await pg.screenshot(path=os.environ["SHOT2"])
+        if "otw team" not in (await pg.inner_text("#notes")).lower(): errs.append("check-in not labeled as from the OTW team")
+        await pg.click('#notes [data-ci] [data-act="reply"]'); await pg.fill('#notes [data-ci] textarea', "Rhythm sticks")
+        await pg.click('#notes [data-ci] [data-act="reply"]'); await pg.wait_for_timeout(400)
+        fb1 = json.loads(await pg.evaluate("localStorage.getItem('__fb')") or "[]")
+        if not any(f["s"] == "checkin:5" for f in fb1): errs.append("check-in reply not tagged checkin:5")
+        ci = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))["seen"]["ci"]
+        if not ci.get("5", {}).get("replied") or ci.get("2", {}).get("skipped") != "missed": errs.append(f"check-in log wrong: {ci}")
+
         # 4. reload goes straight to app; sign out returns to sign-in
         await pg.goto(base + "/"); await pg.wait_for_url("**/app.html", timeout=5000); await pg.wait_for_timeout(800)
         await pg.click('nav.tabs [data-v="setup"]'); await pg.click("#signOut")
