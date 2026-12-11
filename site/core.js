@@ -40,7 +40,7 @@ export async function sendFeedback(message, screen) {
   if (error) throw error;
 }
 
-// Messages from Kassam (active only; the database rules hide ended ones).
+// Messages from the OTW team (active only; the database rules hide ended ones).
 export async function activeMessages() {
   const { data, error } = await sb.from("announcements").select("id,title,body,created_at").order("created_at", { ascending: false }).limit(5);
   if (error) throw error;

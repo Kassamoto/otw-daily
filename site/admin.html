@@ -140,6 +140,7 @@ document.addEventListener("click", e => { const c = e.target.closest(".col[data-
 let live = [];
 const label = sc => {
   if (!sc) return "app";
+  if (sc.startsWith("checkin:")) return "Check-in reply · Day " + sc.slice(8);
   if (sc.startsWith("reply:")) { const m = live.find(x => x.id.startsWith(sc.slice(6))); return "Reply to “" + (m ? m.title : "a message") + "”"; }
   return sc;
 };
@@ -189,7 +190,7 @@ function render(d) {
   </div>
 
   <section id="msgs"><h2>Message testers</h2>
-    <p class="sub">Shows as a card at the top of everyone's Today screen until you end it. They can reply; replies land in Feedback below.</p>
+    <p class="sub">Shows as a card from “the OTW team” at the top of everyone's Today screen until you end it. Replies land in Feedback below. (Automatic check-ins on Days 2, 5, 7, 10, 14, 21 and 28 run on their own.)</p>
     <div class="post">
       <input id="mTitle" maxlength="80" placeholder="Title, e.g. Day 10 check-in">
       <textarea id="mBody" maxlength="600" placeholder="What do you want to say or ask?"></textarea>
