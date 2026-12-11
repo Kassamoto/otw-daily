@@ -8,6 +8,7 @@
 <script src="/accent.js"></script>
 <script src="/whatsnew.js"></script>
 <script src="/checkins.js"></script>
+<script src="/routine.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -55,6 +56,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .note ul{margin:8px 0 0;padding-left:18px;line-height:1.5;color:#e6e6e6}
 .note .acts{display:flex;gap:8px;margin-top:12px}
 .note textarea{width:100%;margin-top:10px}
+#scoreParts{margin:4px 0 10px}
+#scoreParts .done{color:var(--warn);font-weight:800}
+.rt{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;margin-top:8px}
+.rt input{padding:9px 10px}
+.rt .ctl{display:flex;gap:4px}
+.rt .ctl button{background:none;border:1px solid var(--line);color:var(--text);width:34px;height:38px;font-size:15px;cursor:pointer}
+.rt .ctl button:disabled{opacity:.3}
+.rt small{grid-column:1/-1;color:var(--muted);margin-top:-2px}
 .card{background:var(--card);border:0;border-top:2px solid #fff;border-radius:0;padding:14px 2px 18px;margin-bottom:6px}
 .card h3{margin:0;font-size:15px;font-weight:700}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
@@ -235,6 +244,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
     <div class="card" id="todayCard">
       <div class="hd"><h3 id="recapTitle">Today so far</h3><span class="k" id="recapDate"></span></div>
       <div class="score" id="scoreBox"></div>
+        <div id="scoreParts" class="small" hidden></div>
       <div class="proofline" id="proofLine"></div>
       <div id="flags"></div>
 
@@ -393,6 +403,25 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
     <div class="card">
       <div class="hd"><h3>System check</h3><button class="btn" id="runCheck">Run</button></div>
       <div id="checkOut" class="small muted">Checks sync, saved data and habit history.</div>
+    </div>
+    <div class="card" id="routineCard">
+      <h3>Morning routine</h3>
+      <div class="small muted" style="margin-top:4px">Make it yours: rename, reorder, change the minutes, add or remove steps. <b id="rtTotal"></b></div>
+      <div id="rtList"></div>
+      <select id="rtAdd" style="margin-top:10px" aria-label="Add a step"></select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn primary" id="rtSave">Save routine</button>
+        <button class="btn" id="rtReset">Reset to my level</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>What counts in your score</h3>
+      <div class="small muted" style="margin-top:4px">Your non-negotiables (×3), your routine, water and the night log always count. Pick what food tracking counts.</div>
+      <select id="trackSel" style="margin-top:10px" aria-label="Food tracking">
+        <option value="none">Water only: no food tracking</option>
+        <option value="cal">Calories</option>
+        <option value="macros">Calories + protein</option>
+      </select>
     </div>
     <div class="card">
       <h3>Your color</h3>
@@ -665,43 +694,42 @@ function habitByName(rx){return activeH(keyOf(cur)).find(h=>rx.test(h.name))}
 function setHabit(id,on){const k=keyOf(cur);if(k>todayKey())return;const arr=H.log[k]||[];const i=arr.indexOf(id);
   if(on&&i<0)arr.push(id);else if(!on&&i>=0)arr.splice(i,1);else return;
   if(arr.length)H.log[k]=arr;else delete H.log[k];saveLater("habits",()=>H,300);renderHabits()}
+let LEVEL="allin", ROUTINE=OTWRoutine.forLevel("allin");
 function renderRhythm(){
   const n=progDay(), started=n&&n>=1&&n<=30;
   const aim=(P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
   const aff=AFF[started?n-1:dayNum(cur)%AFF.length];
-  const mr=day.mr||[], doneN=[0,1,2,3,4,5].filter(i=>mr[i]).length;
-  const STEPS=[
-    ["Stillness",3,"Eyes closed, slow breaths. Name the old feeling."],
-    ["Read your Aim aloud",1,"Out loud, slowly, like it's already done."],
-    ["Rehearse",5,"See one moment today handled the new way."],
-    ["Affirmation",3,"Write it 3× in your journal."],
-    ["Proof action",3,"One small, real thing the new you does today."],
-    ["If-then plan",1,"Name what could get in the way, and your move."]];
+  const done=new Set(OTWRoutine.doneIds(day)), doneN=ROUTINE.filter(x=>done.has(x.id)).length;
   const st=habitByName(/stretch/i), stOn=st&&doneH(keyOf(cur),st.id);
-  const all=doneN===6&&(!st||stOn);
+  const all=doneN===ROUTINE.length&&(!st||stOn);
   const sum=$("#sumRhythm");
-  sum.textContent=all?"✓ Done":`${doneN}/6${st?(stOn?" · stretch ✓":" · stretch –"):""}`;
+  sum.textContent=all?"✓ Done":`${doneN}/${ROUTINE.length}${st?(stOn?" · stretch ✓":" · stretch –"):""}`;
   sum.className=all?"done":"todo";
-  $("#rhythmCard").innerHTML=STEPS.map((x,i)=>`<div class="mrow${mr[i]?" on":""}" data-mr="${i}"><div class="num">${i+1}</div><div class="nm"><span>${esc(x[0])}</span><small>${esc(x[2])}</small></div><div class="tm">${x[1]} min</div></div>
-      ${i===1?`<div class="featline">${esc(aim)}</div>`:""}
-      ${i===3?`<div class="featline">${esc(aff)}</div>`:""}
-      ${i===4?`<input id="proofIn" placeholder="Today's proof action" maxlength="140" style="margin:6px 0 4px 0">`:""}
-      ${i===5?`<div class="ifthen"><span>If</span><input id="obsIn" placeholder="I'm tired after work" maxlength="90"><span>I will</span><input id="planIn" placeholder="do 10 minutes anyway" maxlength="90"></div>`:""}`).join("")+
-    (st?`<div class="mrow${stOn?" on":""}" data-stretch="1"><div class="num">+</div><div class="nm"><span>Then: stretch</span><small>Right after the rhythm, before the phone.</small></div><div class="tm">10–15 min</div></div>`:"");
-  const pi=$("#proofIn");pi.value=day.proof||"";pi.oninput=()=>{day.proof=pi.value;saveDay();renderRecap();renderNightFold()};
-  const oi=$("#obsIn"),li=$("#planIn");oi.value=day.obs||"";li.value=day.plan||"";
-  oi.oninput=()=>{day.obs=oi.value;saveDay();renderRecap()};li.oninput=()=>{day.plan=li.value;saveDay();renderRecap()};
+  $("#rhythmCard").innerHTML=ROUTINE.map((x,i)=>`<div class="mrow${done.has(x.id)?" on":""}" data-mr="${esc(x.id)}"><div class="num">${i+1}</div><div class="nm"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:""}</div><div class="tm">${x.min} min</div></div>
+      ${x.kind==="aim"?`<div class="featline">${esc(aim)}</div>`:""}
+      ${x.kind==="aff"?`<div class="featline">${esc(aff)}</div>`:""}
+      ${x.kind==="proof"?`<input id="proofIn" placeholder="Today's proof action" maxlength="140" style="margin:6px 0 4px 0">`:""}
+      ${x.kind==="ifthen"?`<div class="ifthen"><span>If</span><input id="obsIn" placeholder="I'm tired after work" maxlength="90"><span>I will</span><input id="planIn" placeholder="do 10 minutes anyway" maxlength="90"></div>`:""}`).join("")+
+    (st?`<div class="mrow${stOn?" on":""}" data-stretch="1"><div class="num">+</div><div class="nm"><span>Then: stretch</span><small>Right after the rhythm, before the phone.</small></div><div class="tm">10–15 min</div></div>`:"")+
+    `<div class="small muted" style="margin:10px 0 2px">${OTWRoutine.minutes(ROUTINE)} min total · <a href="#" data-go="setup" style="color:inherit">Edit routine</a></div>`;
+  const pi=$("#proofIn");if(pi){pi.value=day.proof||"";pi.oninput=()=>{day.proof=pi.value;saveDay();renderRecap();renderNightFold()}}
+  const oi=$("#obsIn"),li=$("#planIn");
+  if(oi){oi.value=day.obs||"";li.value=day.plan||"";oi.oninput=()=>{day.obs=oi.value;saveDay();renderRecap()};li.oninput=()=>{day.plan=li.value;saveDay();renderRecap()}}
+  $("#rhythmCard [data-go]").onclick=e=>{e.preventDefault();showView("setup");$("#routineCard").scrollIntoView({block:"start"})};
 }
-function markStep(i,on){
-  day.mr=day.mr||[];day.mr[i]=on;saveDay();renderRecap();
-  if([0,1,2,3,4,5].every(j=>day.mr[j])){const h=habitByName(/morning rhythm/i);if(h&&!doneH(keyOf(cur),h.id)){setHabit(h.id,true);toast("Morning rhythm done")}}
+function markStep(id,on){
+  const set=new Set(OTWRoutine.doneIds(day));
+  if(on)set.add(id);else set.delete(id);
+  day.rd=ROUTINE.map(x=>x.id).filter(x=>set.has(x));day.rt=ROUTINE.length;
+  saveDay();renderRecap();
+  if(ROUTINE.every(x=>set.has(x.id))){const h=habitByName(/morning rhythm/i);if(h&&!doneH(keyOf(cur),h.id)){setHabit(h.id,true);toast("Morning rhythm done")}}
   renderRhythm();
 }
 $("#rhythmCard").addEventListener("click",e=>{
-  if(e.target.closest("input"))return;
+  if(e.target.closest("input,a"))return;
   const sr=e.target.closest("[data-stretch]");
   if(sr){const h=habitByName(/stretch/i);if(h){setHabit(h.id,!doneH(keyOf(cur),h.id));renderRhythm()}return}
-  const st=e.target.closest("[data-mr]");if(st){const i=+st.dataset.mr;markStep(i,!(day.mr&&day.mr[i]))}
+  const st=e.target.closest("[data-mr]");if(st){const id=st.dataset.mr;markStep(id,!OTWRoutine.doneIds(day).includes(id))}
 });
 function renderHabits(){
   const k=keyOf(cur), hs=activeH(k), st=dayStat(k), isToday=k===todayKey();
@@ -715,30 +743,34 @@ function renderHabits(){
   $("#habList").innerHTML=h;
   renderRecap();
 }
+let scoreOpen=false;
 function renderRecap(){
   if(!$("#scoreBox"))return;
   const k=keyOf(cur), hs=dayStat(k), t=totals(day), goal=+settings.goal||0, rem=goal-t.kcal;
-  const mrN=[0,1,2,3,4,5].filter(i=>(day.mr||[])[i]).length;
   const protOk=t.p>=(+settings.p||0)*0.9, calOk=t.kcal>0&&rem>=-100;
   const wGoal=+settings.water||8, w=day.water||0;
   const night=!!((day.evidence||"").trim()&&(day.catch||"").trim());
-  const parts=[hs.t?hs.d/hs.t:0, mrN/6, (day.proof||"").trim()?1:0, calOk?1:0, protOk?1:0, Math.min(1,w/wGoal), night?1:0];
-  const wts=[3,1,1,1,1,1,1];
-  const score=Math.round(parts.reduce((a,v,i)=>a+v*wts[i],0)/wts.reduce((a,b)=>a+b,0)*100);
+  const SC=OTWRoutine.score({day,routine:ROUTINE,habits:{done:hs.d,total:hs.t},settings,totals:t}), score=SC.value, food=SC.track!=="none";
   const hour=new Date().getHours(), isToday=k===todayKey();
   const expected=isToday?Math.max(1,Math.round(wGoal*Math.min(1,Math.max(0,(hour-8)/14)))):wGoal;
   const lowWater=w<expected&&(!isToday||hour>=11);
   $("#recapTitle").textContent=isToday?"Today so far":"Day recap";
   $("#recapDate").textContent=cur.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
-  $("#scoreBox").innerHTML=`<b>${score}</b><span class="muted small">day score / 100</span>`;
+  $("#scoreBox").innerHTML=`<b>${score}</b><span class="muted small">day score / 100 · <a href="#" id="scoreWhy" style="color:inherit">what counts</a></span>`;
+  $("#scoreParts").innerHTML=SC.parts.map(p=>`<div class="rrow"><span>${esc(p.label)}${p.weight>1?` <span class="muted">×${p.weight}</span>`:""}</span><span class="${p.value>=1?"done":"muted"}">${p.value>=1?"✓ ":""}${esc(p.detail)}</span></div>`).join("")+
+    `<div class="muted" style="margin-top:6px">Built from your non-negotiables, your routine and what you chose to track. Change them in Setup.</div>`;
+  $("#scoreParts").hidden=!scoreOpen;
+  $("#scoreWhy").onclick=e=>{e.preventDefault();scoreOpen=!scoreOpen;$("#scoreParts").hidden=!scoreOpen};
   $("#proofLine").innerHTML=((day.proof||"").trim()?`Proof action: <b>${esc(day.proof)}</b>`:"Proof action: –")+((day.obs||"").trim()&&(day.plan||"").trim()?`<br>If ${esc(day.obs)}, <b>I will ${esc(day.plan)}</b>`:"");
-  const sf=$("#sumFuel");sf.textContent=`${r0(t.kcal).toLocaleString()} cal · ${r0(t.p)}g · ${w}/${wGoal} water`;sf.className=calOk&&protOk&&w>=wGoal?"done":"todo";
-  $("#fuelPanel").innerHTML=`<div class="rrow"><span>Calories</span><b style="color:${rem<0?"var(--warn)":"inherit"}">${r0(t.kcal).toLocaleString()} / ${r0(goal).toLocaleString()}</b></div>
-    <div class="rrow"><span>Protein</span><b>${r0(t.p)} / ${r0(settings.p)}g</b></div>
+  const sf=$("#sumFuel");
+  if(SC.track==="none"){sf.textContent=`${w}/${wGoal} water`;sf.className=w>=wGoal?"done":"todo"}
+  else{sf.textContent=`${r0(t.kcal).toLocaleString()} cal${SC.track==="macros"?` · ${r0(t.p)}g`:""} · ${w}/${wGoal} water`;sf.className=calOk&&(SC.track!=="macros"||protOk)&&w>=wGoal?"done":"todo"}
+  $("#fuelPanel").innerHTML=(food?`<div class="rrow"><span>Calories</span><b style="color:${rem<0?"var(--warn)":"inherit"}">${r0(t.kcal).toLocaleString()} / ${r0(goal).toLocaleString()}</b></div>
+    `:"")+(SC.track==="macros"?`<div class="rrow"><span>Protein</span><b>${r0(t.p)} / ${r0(settings.p)}g</b></div>`:"")+`
     <div class="rrow"><span>Water</span><b>${w} / ${wGoal} cups</b></div>
     <div style="margin-top:10px"><button class="btn primary" data-go="fuel">Open Fuel ›</button></div>`;
   $("#flags").innerHTML=(lowWater?`<div class="flag">Water's at ${w} of ${wGoal}. ${isToday?"Drink a glass and log it.":"Low this day."}<button data-go="fuel">Log ›</button></div>`:"")+
-    (t.kcal===0?`<div class="flag" style="background:#222;color:#fff">No food logged yet.<button data-go="fuel">Log ›</button></div>`:"");
+    (food&&t.kcal===0?`<div class="flag" style="background:#222;color:#fff">No food logged yet.<button data-go="fuel">Log ›</button></div>`:"");
   document.querySelectorAll("#todayCard [data-go]").forEach(b=>b.onclick=()=>showView(b.dataset.go));
 }
 function fillNight(){$("#nEvidence").value=day.evidence||"";$("#nCatch").value=day.catch||"";renderNightFold()}
@@ -1064,6 +1096,36 @@ $("#myFoodsList").addEventListener("click",e=>{const b=e.target.closest("[data-d
 
 
 
+
+/* ================= Setup: routine editor + what counts ================= */
+let DRAFT=[];
+const RT_ADD={custom:"Custom step",...Object.fromEntries(Object.entries(OTWRoutine.LIBRARY).map(([k,v])=>[k,v.name]))};
+function renderRoutineEditor(){
+  const ids=new Set(DRAFT.map(x=>x.id));
+  $("#rtTotal").textContent=`${OTWRoutine.minutes(DRAFT)} min total.`;
+  $("#rtList").innerHTML=DRAFT.map((x,i)=>`<div class="rt" data-i="${i}">
+      <input data-f="name" value="${esc(x.name)}" maxlength="40" aria-label="Step ${i+1} name">
+      <input data-f="min" type="number" inputmode="numeric" min="0" max="60" value="${x.min}" aria-label="Minutes">
+      <div class="ctl"><button data-mv="-1" ${i===0?"disabled":""} aria-label="Move up">↑</button><button data-mv="1" ${i===DRAFT.length-1?"disabled":""} aria-label="Move down">↓</button><button data-rm aria-label="Remove step">×</button></div>
+      ${x.kind!=="plain"?`<small>${{aim:"Shows your Aim",aff:"Shows today's affirmation",proof:"Includes the proof-action box (counts in your score)",ifthen:"Includes the if-then plan"}[x.kind]}</small>`:""}
+    </div>`).join("")||`<div class="empty">No steps. Add one below.</div>`;
+  $("#rtAdd").innerHTML=`<option value="">+ Add a step…</option>`+Object.entries(RT_ADD).filter(([k])=>k==="custom"||!ids.has(k)).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+}
+function loadRoutineEditor(){DRAFT=JSON.parse(JSON.stringify(ROUTINE));renderRoutineEditor();$("#trackSel").value=["none","cal","macros"].includes(settings.track)?settings.track:"macros"}
+$("#rtList").addEventListener("input",e=>{const row=e.target.closest("[data-i]");if(!row)return;const x=DRAFT[+row.dataset.i];
+  if(e.target.dataset.f==="name")x.name=e.target.value;else{x.min=Math.max(0,Math.min(60,+e.target.value||0));$("#rtTotal").textContent=`${OTWRoutine.minutes(DRAFT)} min total.`}});
+$("#rtList").addEventListener("click",e=>{const row=e.target.closest("[data-i]");if(!row)return;const i=+row.dataset.i;
+  if(e.target.closest("[data-rm]")){DRAFT.splice(i,1);renderRoutineEditor();return}
+  const mv=e.target.closest("[data-mv]");if(mv){const j=i+(+mv.dataset.mv);if(j<0||j>=DRAFT.length)return;[DRAFT[i],DRAFT[j]]=[DRAFT[j],DRAFT[i]];renderRoutineEditor()}});
+$("#rtAdd").onchange=e=>{const k=e.target.value;if(!k)return;
+  if(DRAFT.length>=10){toast("10 steps max");renderRoutineEditor();return}
+  DRAFT.push(k==="custom"?{id:"c"+Date.now().toString(36),kind:"plain",name:"New step",min:2,note:""}:{id:k,...OTWRoutine.LIBRARY[k]});
+  renderRoutineEditor();const ins=document.querySelectorAll("#rtList [data-f=name]");const last=ins[ins.length-1];if(last){last.focus();last.select()}};
+$("#rtReset").onclick=()=>{DRAFT=OTWRoutine.forLevel(LEVEL);renderRoutineEditor();toast("Back to your level's routine. Tap Save to keep it.")};
+$("#rtSave").onclick=()=>{const clean=OTWRoutine.sanitize(DRAFT);if(!clean){toast("Add at least one step with a name");return}
+  ROUTINE=clean;Store.set("routine",{steps:ROUTINE});loadRoutineEditor();renderRhythm();renderRecap();toast("Routine saved")};
+$("#trackSel").onchange=e=>{settings.track=e.target.value;Store.set("settings",settings);renderRecap();toast("Score updated")};
+
 /* ================= Team messages, check-ins, What's new ================= */
 let SEEN={whatsnew:null,msgs:[],ci:{},replyAt:null}, NOTES=[], DUE=null;
 function renderNotes(){
@@ -1106,7 +1168,7 @@ $("#notes").addEventListener("click",async e=>{
     catch(err){b.disabled=false;toast("Couldn't send. Try again.")}
   }
 });
-const hasLog=d=>!!d&&((d.food&&d.food.length)||d.water>0||(d.mr&&d.mr.some(Boolean))||d.evidence||d.catch||d.proof||d.obs||d.plan);
+const hasLog=d=>!!d&&((d.food&&d.food.length)||d.water>0||(d.mr&&d.mr.some(Boolean))||(d.rd&&d.rd.length)||d.evidence||d.catch||d.proof||d.obs||d.plan);
 async function pickCheckin(){
   DUE=null;
   if(!window.OTWCheckins||!P.start)return;
@@ -1205,17 +1267,21 @@ async function boot(){
   await window.otwReady;
   if(!await OTW.currentUser()){location.replace("/");return}
   const ob=await Store.get("onboarding");
+  LEVEL=(ob&&ob.level)||"allin";
   if(!ob||!ob.completed){location.replace("/onboarding.html");return}
   sample=OTW.sample;
   const [s,f,h,p]=await Promise.all([Store.get("settings"),Store.get("foods"),Store.get("habits"),Store.get("program")]);
   if(s)settings={...DEFAULT_SETTINGS,...s};
   OTWAccent.apply(settings.accent);
+  const rt=await Store.get("routine");
+  ROUTINE=(rt&&OTWRoutine.sanitize(rt.steps))||OTWRoutine.forLevel(LEVEL);
   if(f)foods={mine:f.mine||[],recent:f.recent||[]};
   if(h&&Array.isArray(h.list))H={list:h.list,log:h.log||{}};
   else{H={list:DEFAULT_HABITS.map((x,i)=>({id:"d"+i+uid().slice(0,4),name:x[0],created:todayKey()})),log:{}};Store.set("habits",H)}
   if(p)P={start:p.start||null,aim:p.aim||""};
   await loadDay();
   loadPilot();
+  loadRoutineEditor();
   loadNotes();
   $("#status").style.display="none";
   updateStoreNote();

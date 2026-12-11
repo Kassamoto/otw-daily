@@ -205,10 +205,10 @@ function render(d) {
 
   <section><h2>People logging each day</h2><p class="sub">Tap a bar for that day's completion details.</p>
     ${columns(daily.map(x => ({...x, label: short(x.day)})), x => x.people_logged,
-      x => `<b>${short(x.day)}</b><br>${x.people_logged} logged<br>Rhythm ${n(x.avg_rhythm_steps_of_6)}/6<br>Night log ${n(x.pct_night_log)}%<br>Food ${n(x.pct_food_logged)}%<br>Proof ${n(x.pct_proof_action)}%<br>Water ${n(x.avg_water_cups)} cups`)}
+      x => `<b>${short(x.day)}</b><br>${x.people_logged} logged<br>Routine ${n(x.pct_rhythm)}%<br>Night log ${n(x.pct_night_log)}%<br>Food ${n(x.pct_food_logged)}%<br>Proof ${n(x.pct_proof_action)}%<br>Water ${n(x.avg_water_cups)} cups`)}
     <details><summary>Show as table</summary><table>
-      <tr><th>Day</th><th>Logged</th><th>Rhythm /6</th><th>Night</th><th>Food</th><th>Proof</th><th>Water</th></tr>
-      ${[...daily].reverse().map(x => `<tr><td>${short(x.day)}</td><td>${x.people_logged}</td><td>${n(x.avg_rhythm_steps_of_6)}</td><td>${n(x.pct_night_log)}%</td><td>${n(x.pct_food_logged)}%</td><td>${n(x.pct_proof_action)}%</td><td>${n(x.avg_water_cups)}</td></tr>`).join("")}
+      <tr><th>Day</th><th>Logged</th><th>Routine</th><th>Night</th><th>Food</th><th>Proof</th><th>Water</th></tr>
+      ${[...daily].reverse().map(x => `<tr><td>${short(x.day)}</td><td>${x.people_logged}</td><td>${n(x.pct_rhythm)}%</td><td>${n(x.pct_night_log)}%</td><td>${n(x.pct_food_logged)}%</td><td>${n(x.pct_proof_action)}%</td><td>${n(x.avg_water_cups)}</td></tr>`).join("")}
     </table></details>
   </section>
 

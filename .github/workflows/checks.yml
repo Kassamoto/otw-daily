@@ -25,6 +25,9 @@ jobs:
       - name: Check-in schedule rules
         run: node tests/test_checkins.cjs
 
+      - name: Routine and score rules
+        run: node tests/test_routine.cjs
+
       - name: Install test browser
         run: |
           pip install playwright

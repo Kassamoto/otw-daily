@@ -131,14 +131,44 @@ async def run():
         my_aim = db.get("program", {}).get("aim", "")
         if not my_aim or my_aim[:40] not in txt: errs.append("tester's own Aim isn't shown on Today")
         if "storyteller" in txt or "at 17" in txt: errs.append("personal Aim leaked into general app")
-        await pg.click('[data-mr="0"]'); await pg.click("#habList [data-toggle]")
+        await pg.click('#rhythmCard [data-mr] >> nth=0'); await pg.click("#habList [data-toggle]")
         for v in ["fuel", "progress", "setup", "today"]:
             await pg.click(f'nav.tabs [data-v="{v}"]'); await pg.wait_for_timeout(250)
         await pg.click('nav.tabs [data-v="fuel"]'); await pg.click("#fab"); await pg.wait_for_timeout(350)
         await pg.fill("#q", "egg"); await pg.click("#results [data-food]"); await pg.click("#svAdd")
         await pg.click('nav.tabs [data-v="today"]')
-        if "72 cal" not in await pg.inner_text("#sumFuel"): errs.append("food didn't reach recap")
+        trk = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))["settings"].get("track")
+        if trk == "none":
+            if "cal" in (await pg.inner_text("#sumFuel")).lower(): errs.append("water-only tester sees calories in recap")
+        elif "72 cal" not in await pg.inner_text("#sumFuel"): errs.append("food didn't reach recap")
 
+        # personal score: breakdown opens and lists only what this person tracks
+        await pg.click('nav.tabs [data-v="today"]'); await pg.click("#scoreWhy")
+        parts = (await pg.inner_text("#scoreParts")).lower()
+        if "non-negotiables" not in parts or "night log" not in parts: errs.append("score breakdown missing parts")
+        track = db.get("settings", {}).get("track")
+        if track == "none" and "calories" in parts: errs.append("water-only tester scored on calories")
+        # routine editor: rename first step, remove last, save → Today reflects it
+        await pg.click('nav.tabs [data-v="setup"]')
+        before = await pg.locator("#rtList .rt").count()
+        await pg.fill('#rtList .rt >> nth=0 >> [data-f="name"]', "Breathe")
+        await pg.click(f'#rtList .rt >> nth={before-1} >> [data-rm]')
+        await pg.select_option("#rtAdd", "custom"); await pg.fill('#rtList .rt >> nth=-1 >> [data-f="name"]', "Cold water on face")
+        if os.environ.get("SHOT3"):
+            await pg.locator("#routineCard").scroll_into_view_if_needed(); await pg.screenshot(path=os.environ["SHOT3"])
+        await pg.click("#rtSave"); await pg.wait_for_timeout(500)
+        rt = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')")).get("routine", {}).get("steps", [])
+        if len(rt) != before or rt[0]["name"] != "Breathe" or rt[-1]["name"] != "Cold water on face": errs.append(f"routine not saved right: {rt}")
+        await pg.click('nav.tabs [data-v="today"]')
+        rtxt = await pg.evaluate("document.querySelector('#rhythmCard').textContent")
+        if "Breathe" not in rtxt or "Cold water on face" not in rtxt: errs.append("Today doesn't show the edited routine")
+        # switch food tracking off → calories leave the score
+        await pg.click('nav.tabs [data-v="setup"]'); await pg.select_option("#trackSel", "none"); await pg.wait_for_timeout(300)
+        await pg.click('nav.tabs [data-v="today"]')
+        if not await pg.is_visible("#scoreParts"): await pg.click("#scoreWhy")
+        if "calories" in (await pg.inner_text("#scoreParts")).lower(): errs.append("calories still scored after turning food tracking off")
+        if os.environ.get("SHOT4"):
+            await pg.locator("#todayCard").scroll_into_view_if_needed(); await pg.screenshot(path=os.environ["SHOT4"])
         await pg.click('nav.tabs [data-v="setup"]')
         await pg.click('#accSetup [data-accent="#ff6b1a"]'); await pg.wait_for_timeout(800)
         db2 = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))

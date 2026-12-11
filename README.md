@@ -14,6 +14,7 @@ Live: https://otw-daily.netlify.app · https://app.onlythewillingco.com
 | `site/admin.html` | Private pilot dashboard (admins only, totals only) |
 | `site/whatsnew.js` | This week's "What's new" card (edit every Friday) |
 | `site/checkins.js` | Automatic check-in schedule and rules (Days 2, 5, 7, 10, 14, 21, 28) |
+| `site/routine.js` | Routine defaults by level + the personal day score rules |
 | `site/core.js` | Shared toolbox: Supabase connection, saving/loading, AI calls |
 | `netlify/functions/ai.mts` | Server function that holds the Anthropic key and calls Claude |
 | `migrations/` | Database changes, numbered, run in order in Supabase SQL Editor |

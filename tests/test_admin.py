@@ -7,7 +7,7 @@ SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 SAMPLE = {
   "generated_at": "2026-12-11T15:00:00Z",
   "overview": {"signed_up": 9, "finished_onboarding": 7, "level_reset": 2, "level_rebuild": 4, "level_allin": 1, "active_last_24h": 4, "active_last_7d": 6},
-  "daily": [{"day": f"2026-12-{d:02d}", "people_logged": p, "avg_rhythm_steps_of_6": 3.5, "pct_night_log": 60, "pct_food_logged": 40, "avg_water_cups": 5.2, "pct_proof_action": 70}
+  "daily": [{"day": f"2026-12-{d:02d}", "people_logged": p, "pct_rhythm": 58, "pct_night_log": 60, "pct_food_logged": 40, "avg_water_cups": 5.2, "pct_proof_action": 70}
             for d, p in [(11, 4), (10, 6), (9, 5), (8, 3)]],
   "habits_daily": [{"day": f"2026-12-{d:02d}", "people": 4, "pct_habits_done": v} for d, v in [(11, 55), (10, 72), (9, 64)]],
   "retention": [{"days_logged": 1, "people": 2}, {"days_logged": 3, "people": 3}, {"days_logged": 5, "people": 2}],
