@@ -11,6 +11,7 @@ Live: https://otw-daily.netlify.app · https://app.onlythewillingco.com
 | `site/index.html` | Sign-in / sign-up page with consent |
 | `site/onboarding.html` | Setup questions, AI coach chat, level scoring, Aim |
 | `site/app.html` | The daily app: Today, Fuel, Progress, Setup |
+| `site/admin.html` | Private pilot dashboard (admins only, totals only) |
 | `site/core.js` | Shared toolbox: Supabase connection, saving/loading, AI calls |
 | `netlify/functions/ai.mts` | Server function that holds the Anthropic key and calls Claude |
 | `migrations/` | Database changes, numbered, run in order in Supabase SQL Editor |

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>OTW Daily · Pilot dashboard</title>
+<style>#nl-badge-frame,.nl-badge{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0b0b0b;--line:#2b2b2b;--text:#fff;--muted:#8a8a8a;--soft:#cfcfcf;--acc:#12b6f8;--base:#6b6b6b;--hd:'Unbounded','Arial Black',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-family:var(--hd);font-size:18px;text-transform:uppercase;margin:0;letter-spacing:.02em}
+header .when{color:var(--muted);font-size:13px;margin-left:auto}
+button{font:inherit;cursor:pointer}
+.btn{background:#fff;color:#000;border:0;padding:8px 12px;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.msg{margin-top:40px;color:var(--soft);line-height:1.6}
+.msg a{color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{border:1px solid var(--line);padding:14px}
+.tile b{display:block;font-family:var(--hd);font-size:30px;line-height:1}
+.tile span{display:block;margin-top:8px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tile em{font-style:normal;color:var(--soft);font-size:12px;text-transform:none;letter-spacing:0;font-weight:600}
+section{border-top:1px solid var(--line);margin-top:26px;padding-top:18px}
+section h2{font-family:var(--hd);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:0}
+section .sub{color:var(--muted);font-size:13px;margin:4px 0 14px;line-height:1.45}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+/* horizontal bars */
+.hbar{display:grid;grid-template-columns:minmax(110px,34%) 1fr 44px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.hbar .track{height:14px;position:relative}
+.hbar .fill{height:100%;background:var(--acc);border-radius:0 4px 4px 0;min-width:2px}
+.hbar .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+/* column charts */
+.cols{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:16px}
+.col{flex:1;height:100%;display:flex;align-items:flex-end;position:relative}
+.col i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.col:hover i,.col.on i{filter:brightness(1.25)}
+.col .hit{position:absolute;inset:0}
+.xl{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#fff;color:#000;padding:8px 10px;font-size:12px;line-height:1.45;max-width:220px;display:none}
+.tip b{font-weight:800}
+/* paired before/now */
+.pair{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:10px 0}
+.pair .lab{font-weight:700;font-size:14px}
+.pair .rows div{display:grid;grid-template-columns:52px 1fr 36px;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:2px 0}
+.pair .rows .t{height:10px}
+.pair .rows .t i{display:block;height:100%;border-radius:0 4px 4px 0}
+.pair .rows .v{text-align:right;color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--soft);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+/* tables */
+details{margin-top:10px}
+summary{color:var(--muted);font-size:13px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid #1a1a1a}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px 10px;font-size:13px;font-weight:700}
+.chip i{width:14px;height:14px;display:block}
+.fb{border-bottom:1px solid #1a1a1a;padding:10px 0}
+.fb .m{white-space:pre-wrap;line-height:1.5}
+.fb .meta{color:var(--muted);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Pilot dashboard</h1>
+    <span class="when" id="when"></span>
+    <button class="btn" id="refresh" hidden>Refresh</button>
+  </header>
+  <div id="out"><p class="msg">Loading…</p></div>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script type="module">
+import { sb, currentUser } from "/core.js";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WHY = {reset:"Reset my life", body:"Get my body right", build:"Build something new", letgo:"Let go of something old", unsure:"Not sure yet"};
+const TONE = {gentle:"Gentle", steady:"Steady", direct:"Direct"};
+const COLOR = {"#12b6f8":"Electric","#c6ff00":"Volt","#ff6b1a":"Blaze","#ff3b5c":"Red","#ff5fb8":"Pink","#a98bff":"Violet","#2ee6a6":"Mint","#ffc928":"Gold"};
+const n = v => (v === null || v === undefined) ? "–" : v;
+const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+const short = d => new Date(d + "T12:00").toLocaleDateString(undefined, {month:"short", day:"numeric"});
+
+// ---------- small chart builders (plain HTML, hover/tap tooltips) ----------
+function hbars(rows, label, value) {
+  if (!rows.length) return `<div class="empty">Nothing yet.</div>`;
+  const max = Math.max(...rows.map(value), 1);
+  return rows.map(r => `<div class="hbar"><span>${esc(label(r))}</span>
+    <div class="track"><div class="fill" style="width:${100 * value(r) / max}%"></div></div>
+    <span class="v">${value(r)}</span></div>`).join("");
+}
+function columns(rows, value, tipHtml, max) {
+  if (!rows.length) return `<div class="empty">Nothing yet.</div>`;
+  const top = max || Math.max(...rows.map(value), 1);
+  return `<div class="cols">${rows.map((r, i) => `<div class="col" data-tip="${esc(tipHtml(r))}">
+      <i style="height:${Math.max(1.5, 100 * value(r) / top)}%"></i><span class="hit"></span></div>`).join("")}</div>
+    <div class="xl"><span>${esc(rows[0].label)}</span><span>${esc(rows[rows.length - 1].label)}</span></div>`;
+}
+function pairRow(label, a, b, max) {
+  const w = v => v == null ? 0 : 100 * v / max;
+  return `<div class="pair"><span class="lab">${label}</span><div class="rows">
+    <div><span>Day 0</span><span class="t"><i style="width:${w(a)}%;background:var(--base)"></i></span><span class="v">${n(a)}</span></div>
+    <div><span>Now</span><span class="t"><i style="width:${w(b)}%;background:var(--acc)"></i></span><span class="v">${n(b)}</span></div>
+  </div></div>`;
+}
+
+// tooltip: hover on desktop, tap on phone
+const tip = $("#tip");
+function showTip(el, x, y) {
+  tip.innerHTML = el.dataset.tip; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)) + "px";
+  tip.style.top = Math.max(8, y - h - 14) + "px";
+  document.querySelectorAll(".col.on").forEach(c => c.classList.remove("on")); el.classList.add("on");
+}
+const hideTip = () => { tip.style.display = "none"; document.querySelectorAll(".col.on").forEach(c => c.classList.remove("on")); };
+document.addEventListener("pointermove", e => { const c = e.target.closest(".col[data-tip]"); if (c && e.pointerType === "mouse") showTip(c, e.clientX, e.clientY); else if (e.pointerType === "mouse") hideTip(); });
+document.addEventListener("click", e => { const c = e.target.closest(".col[data-tip]"); if (c) showTip(c, e.clientX, e.clientY); else hideTip(); });
+
+// ---------- page ----------
+function render(d) {
+  const o = d.overview || {};
+  const signed = o.signed_up || 0, onboarded = o.finished_onboarding || 0;
+  const daily = [...(d.daily || [])].reverse().slice(-21);            // oldest → newest, last 3 weeks
+  const habits = [...(d.habits_daily || [])].reverse().slice(-21);
+  const r = d.results || {};
+  const rescored = r.people_rescored || 0;
+
+  $("#out").innerHTML = `
+  <div class="tiles">
+    <div class="tile"><b>${signed}</b><span>Signed up</span></div>
+    <div class="tile"><b>${onboarded}</b><span>Onboarded <em>${pct(onboarded, signed)}</em></span></div>
+    <div class="tile"><b>${o.active_last_24h || 0}</b><span>Active 24h</span></div>
+    <div class="tile"><b>${o.active_last_7d || 0}</b><span>Active 7 days</span></div>
+  </div>
+
+  <section><h2>Starting levels</h2><p class="sub">Where onboarding placed people.</p>
+    ${hbars([["Reset", o.level_reset], ["Rebuild", o.level_rebuild], ["All in", o.level_allin]].map(([l, v]) => ({l, v: v || 0})), x => x.l, x => x.v)}
+  </section>
+
+  <section><h2>People logging each day</h2><p class="sub">Tap a bar for that day's completion details.</p>
+    ${columns(daily.map(x => ({...x, label: short(x.day)})), x => x.people_logged,
+      x => `<b>${short(x.day)}</b><br>${x.people_logged} logged<br>Rhythm ${n(x.avg_rhythm_steps_of_6)}/6<br>Night log ${n(x.pct_night_log)}%<br>Food ${n(x.pct_food_logged)}%<br>Proof ${n(x.pct_proof_action)}%<br>Water ${n(x.avg_water_cups)} cups`)}
+    <details><summary>Show as table</summary><table>
+      <tr><th>Day</th><th>Logged</th><th>Rhythm /6</th><th>Night</th><th>Food</th><th>Proof</th><th>Water</th></tr>
+      ${[...daily].reverse().map(x => `<tr><td>${short(x.day)}</td><td>${x.people_logged}</td><td>${n(x.avg_rhythm_steps_of_6)}</td><td>${n(x.pct_night_log)}%</td><td>${n(x.pct_food_logged)}%</td><td>${n(x.pct_proof_action)}%</td><td>${n(x.avg_water_cups)}</td></tr>`).join("")}
+    </table></details>
+  </section>
+
+  <section><h2>Habits done</h2><p class="sub">Share of active habits checked off each day, across everyone.</p>
+    ${columns(habits.map(x => ({...x, label: short(x.day)})), x => x.pct_habits_done || 0,
+      x => `<b>${short(x.day)}</b><br>${n(x.pct_habits_done)}% of habits done<br>${x.people} people`, 100)}
+  </section>
+
+  <section><h2>Days logged per person</h2><p class="sub">Where people drop off. Each bar is how many people have logged that many days.</p>
+    ${hbars((d.retention || []).map(x => ({l: x.days_logged + (x.days_logged === 1 ? " day" : " days"), v: x.people})), x => x.l, x => x.v)}
+  </section>
+
+  <section><h2>Is it working</h2>
+    <p class="sub">Average self-scores at Day 0 vs their latest weekly check-in. ${rescored ? `${rescored} of ${d.checkins_total} people have re-scored.` : ""}</p>
+    ${rescored ? `<div class="legend"><span><i style="background:var(--base)"></i>Day 0</span><span><i style="background:var(--acc)"></i>Now</span></div>
+      ${pairRow("Energy", r.energy_day0, r.energy_latest, 5)}${pairRow("Stress", r.stress_day0, r.stress_latest, 5)}
+      ${pairRow("Mood", r.mood_day0, r.mood_latest, 5)}${pairRow("Belief", r.belief_day0, r.belief_latest, 10)}
+      <p class="sub">Energy, stress and mood are out of 5; belief is out of 10. For stress, lower is better.</p>`
+      : `<div class="empty">No one has done a weekly check-in yet. Remind testers it's in Setup.</div>`}
+  </section>
+
+  <section><h2>Why people came</h2><p class="sub">From onboarding. People can pick more than one.</p>
+    ${hbars(d.whys || [], x => WHY[x.reason] || x.reason, x => x.people)}
+  </section>
+
+  <section><h2>Colors and tone</h2><p class="sub">What people picked in onboarding.</p>
+    <div class="chips">${(d.colors || []).map(x => `<span class="chip"><i style="background:${esc(x.color)}"></i>${esc(COLOR[x.color] || x.color)} · ${x.people}</span>`).join("") || `<span class="empty">Nothing yet.</span>`}</div>
+    <div class="chips" style="margin-top:8px">${(d.tones || []).map(x => `<span class="chip">${esc(TONE[x.tone] || x.tone || "Not set")} · ${x.people}</span>`).join("")}</div>
+  </section>
+
+  <section><h2>Feedback</h2><p class="sub">Newest first.</p>
+    ${(d.feedback || []).map(f => `<div class="fb"><div class="m">${esc(f.message)}</div><div class="meta">${new Date(f.created_at).toLocaleString()} · ${esc(f.screen || "app")}</div></div>`).join("") || `<div class="empty">No feedback yet.</div>`}
+  </section>`;
+  $("#when").textContent = "Updated " + new Date(d.generated_at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
+  $("#refresh").hidden = false;
+}
+
+async function load() {
+  $("#refresh").disabled = true;
+  try {
+    if (!await currentUser()) {
+      $("#out").innerHTML = `<p class="msg">Sign in first. <a href="/">Open OTW Daily</a>, sign in with your admin account, then come back to this page.</p>`;
+      return;
+    }
+    const { data, error } = await sb.rpc("admin_dashboard");
+    if (error) throw error;
+    render(data);
+  } catch (e) {
+    console.error(e);
+    const m = String(e && (e.message || e.code) || e);
+    $("#out").innerHTML = /not authorized|42501/.test(m)
+      ? `<p class="msg">This account isn't an admin. Add it in Supabase (see migrations/002_admin_dashboard.sql, last line).</p>`
+      : /admin_dashboard|PGRST202|404/.test(m)
+      ? `<p class="msg">The dashboard isn't set up in the database yet. Run migrations/002_admin_dashboard.sql in Supabase → SQL Editor.</p>`
+      : `<p class="msg">Couldn't load the dashboard: ${esc(m)}</p>`;
+  } finally { $("#refresh").disabled = false; }
+}
+$("#refresh").onclick = load;
+load();
+</script>
+</body>
+</html>
