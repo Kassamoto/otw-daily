@@ -16,14 +16,16 @@ SAMPLE = {
   "whys": [{"reason": "reset", "people": 5}, {"reason": "body", "people": 3}],
   "colors": [{"color": "#12b6f8", "people": 4}, {"color": "#c6ff00", "people": 3}],
   "tones": [{"tone": "steady", "people": 4}, {"tone": "direct", "people": 3}],
-  "feedback": [{"created_at": "2026-12-11T14:00:00Z", "screen": "today", "message": "Love the <b>recap</b>"}],
+  "feedback": [{"created_at": "2026-12-11T14:00:00Z", "screen": "today", "message": "Love the <b>recap</b>"}, {"created_at": "2026-12-11T14:05:00Z", "screen": "reply:m1234567", "message": "Going well"}],
 }
 
 def mock(mode):
     user = "null" if mode == "signed_out" else '{"id":"u1","email":"k@example.com"}'
     rpc = (f'return {{data:{json.dumps(SAMPLE)},error:null}}' if mode == "admin"
            else 'return {data:null,error:{message:"not authorized",code:"42501"}}')
-    return f'export const sb={{async rpc(){{ {rpc} }}}};export async function currentUser(){{return {user}}}'
+    msgs = '[{id:"m1234567-aaaa",title:"Day 10 check-in",body:"How is it going?",created_at:"2026-12-11T10:00:00Z"}]'
+    return (f'window.__rpc=[];export const sb={{async rpc(n,a){{ window.__rpc.push([n,a]); if(n!=="admin_dashboard") return {{data:null,error:null}}; {rpc} }}}};'
+            f'export async function currentUser(){{return {user}}};export async function activeMessages(){{return {msgs}}}')
 
 def serve_js(body):
     async def handler(route, request=None):
@@ -58,6 +60,14 @@ async def run():
                 if await pg.locator(".cols .col").count() != 7: errs.append("admin: wrong number of columns")
                 if await pg.locator(".cols .col").count(): await pg.click(".cols .col >> nth=1")
                 if not await pg.is_visible("#tip"): errs.append("admin: tap tooltip didn't show")
+                if "Reply to “Day 10 check-in”" not in txt: errs.append("admin: reply not labeled with its message")
+                if "1 reply" not in txt: errs.append("admin: reply count missing")
+                await pg.fill("#mTitle", "Week 2"); await pg.fill("#mBody", "Keep going"); await pg.click("#mPost"); await pg.wait_for_timeout(300)
+                calls = await pg.evaluate("window.__rpc.map(c=>c[0])")
+                if "admin_post_message" not in calls: errs.append("admin: post message not called")
+                await pg.click('[data-end]'); await pg.click('[data-end]'); await pg.wait_for_timeout(300)
+                calls = await pg.evaluate("window.__rpc.map(c=>c[0])")
+                if "admin_end_message" not in calls: errs.append("admin: end message not called")
                 if os.environ.get("SHOT"):
                     await pg.screenshot(path=os.environ["SHOT"], full_page=True)
             await ctx.close()

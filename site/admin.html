@@ -63,6 +63,15 @@ th{color:var(--muted);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px 10px;font-size:13px;font-weight:700}
 .chip i{width:14px;height:14px;display:block}
+.post input,.post textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:#111;border:1px solid var(--line);padding:10px;margin-top:8px;border-radius:0}
+.post textarea{min-height:90px;resize:vertical}
+.post .row{display:flex;gap:10px;align-items:center;margin-top:10px}
+.post .hint{color:var(--muted);font-size:12px}
+.live{border:1px solid var(--line);padding:12px;margin-top:10px}
+.live b{display:block}
+.live p{margin:6px 0 0;color:var(--soft);white-space:pre-wrap;line-height:1.5}
+.live .row{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--muted);font-size:12px}
+.ghost{background:none;border:1px solid var(--line);color:#fff;padding:6px 10px;font-weight:700;font-size:12px}
 .fb{border-bottom:1px solid #1a1a1a;padding:10px 0}
 .fb .m{white-space:pre-wrap;line-height:1.5}
 .fb .meta{color:var(--muted);font-size:12px;margin-top:4px}
@@ -80,7 +89,7 @@ th{color:var(--muted);font-weight:700}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script type="module">
-import { sb, currentUser } from "/core.js";
+import { sb, currentUser, activeMessages } from "/core.js";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -127,6 +136,41 @@ const hideTip = () => { tip.style.display = "none"; document.querySelectorAll(".
 document.addEventListener("pointermove", e => { const c = e.target.closest(".col[data-tip]"); if (c && e.pointerType === "mouse") showTip(c, e.clientX, e.clientY); else if (e.pointerType === "mouse") hideTip(); });
 document.addEventListener("click", e => { const c = e.target.closest(".col[data-tip]"); if (c) showTip(c, e.clientX, e.clientY); else hideTip(); });
 
+// ---------- messages ----------
+let live = [];
+const label = sc => {
+  if (!sc) return "app";
+  if (sc.startsWith("reply:")) { const m = live.find(x => x.id.startsWith(sc.slice(6))); return "Reply to “" + (m ? m.title : "a message") + "”"; }
+  return sc;
+};
+async function loadMessages(feedback) {
+  live = await activeMessages().catch(() => []);
+  const replies = id => (feedback || []).filter(f => f.screen === "reply:" + id.slice(0, 8)).length;
+  $("#mLive").innerHTML = live.map(m => `<div class="live"><b>${esc(m.title)}</b><p>${esc(m.body)}</p>
+    <div class="row"><span>Posted ${new Date(m.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})} · ${replies(m.id)} repl${replies(m.id) === 1 ? "y" : "ies"}</span>
+    <button class="ghost" data-end="${m.id}" style="margin-left:auto">End</button></div></div>`).join("");
+}
+document.addEventListener("click", async e => {
+  if (e.target.id === "mPost") {
+    const title = $("#mTitle").value.trim(), body = $("#mBody").value.trim();
+    if (!title || !body) { $("#mHint").textContent = "Add a title and a message."; return; }
+    e.target.disabled = true; $("#mHint").textContent = "Posting…";
+    const { error } = await sb.rpc("admin_post_message", { p_title: title, p_body: body });
+    e.target.disabled = false;
+    if (error) { $("#mHint").textContent = "Couldn't post: " + error.message; return; }
+    $("#mTitle").value = ""; $("#mBody").value = ""; $("#mHint").textContent = "Posted. Testers see it next time they open Today.";
+    load();
+  }
+  const end = e.target.closest("[data-end]");
+  if (end) {
+    if (end.dataset.armed !== "1") { end.dataset.armed = "1"; end.textContent = "Tap again to end"; return; }
+    end.disabled = true;
+    const { error } = await sb.rpc("admin_end_message", { p_id: end.dataset.end });
+    if (error) { end.textContent = "Couldn't end"; return; }
+    load();
+  }
+});
+
 // ---------- page ----------
 function render(d) {
   const o = d.overview || {};
@@ -143,6 +187,16 @@ function render(d) {
     <div class="tile"><b>${o.active_last_24h || 0}</b><span>Active 24h</span></div>
     <div class="tile"><b>${o.active_last_7d || 0}</b><span>Active 7 days</span></div>
   </div>
+
+  <section id="msgs"><h2>Message testers</h2>
+    <p class="sub">Shows as a card at the top of everyone's Today screen until you end it. They can reply; replies land in Feedback below.</p>
+    <div class="post">
+      <input id="mTitle" maxlength="80" placeholder="Title, e.g. Day 10 check-in">
+      <textarea id="mBody" maxlength="600" placeholder="What do you want to say or ask?"></textarea>
+      <div class="row"><button class="btn" id="mPost">Post message</button><span class="hint" id="mHint"></span></div>
+    </div>
+    <div id="mLive"></div>
+  </section>
 
   <section><h2>Starting levels</h2><p class="sub">Where onboarding placed people.</p>
     ${hbars([["Reset", o.level_reset], ["Rebuild", o.level_rebuild], ["All in", o.level_allin]].map(([l, v]) => ({l, v: v || 0})), x => x.l, x => x.v)}
@@ -185,7 +239,7 @@ function render(d) {
   </section>
 
   <section><h2>Feedback</h2><p class="sub">Newest first.</p>
-    ${(d.feedback || []).map(f => `<div class="fb"><div class="m">${esc(f.message)}</div><div class="meta">${new Date(f.created_at).toLocaleString()} · ${esc(f.screen || "app")}</div></div>`).join("") || `<div class="empty">No feedback yet.</div>`}
+    ${(d.feedback || []).map(f => `<div class="fb"><div class="m">${esc(f.message)}</div><div class="meta">${new Date(f.created_at).toLocaleString()} · ${esc(label(f.screen))}</div></div>`).join("") || `<div class="empty">No feedback yet.</div>`}
   </section>`;
   $("#when").textContent = "Updated " + new Date(d.generated_at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"});
   $("#refresh").hidden = false;
@@ -200,7 +254,9 @@ async function load() {
     }
     const { data, error } = await sb.rpc("admin_dashboard");
     if (error) throw error;
+    live = await activeMessages().catch(() => []);
     render(data);
+    await loadMessages(data.feedback);
   } catch (e) {
     console.error(e);
     const m = String(e && (e.message || e.code) || e);

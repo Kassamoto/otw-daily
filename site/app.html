@@ -6,6 +6,7 @@
 <title>OTW Daily</title>
 <style>#nl-badge-frame,.nl-badge{display:none!important}</style>
 <script src="/accent.js"></script>
+<script src="/whatsnew.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,6 +47,13 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .datenav button{width:34px;height:34px;color:#fff!important;font-size:18px;color:var(--muted)}
 .datenav button:active{background:var(--card2)}
 .datenav .d{min-width:96px;text-align:center;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.note{border:1px solid var(--line);border-left:3px solid var(--warn);padding:14px;margin-bottom:12px}
+.note .lbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
+.note h4{font-family:var(--hd);font-size:15px;text-transform:uppercase;margin:6px 0 0}
+.note p{margin:8px 0 0;line-height:1.5;white-space:pre-wrap;color:#e6e6e6}
+.note ul{margin:8px 0 0;padding-left:18px;line-height:1.5;color:#e6e6e6}
+.note .acts{display:flex;gap:8px;margin-top:12px}
+.note textarea{width:100%;margin-top:10px}
 .card{background:var(--card);border:0;border-top:2px solid #fff;border-radius:0;padding:14px 2px 18px;margin-bottom:6px}
 .card h3{margin:0;font-size:15px;font-weight:700}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
@@ -221,6 +229,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
 
   <!-- TODAY -->
   <section class="view on" id="v-today">
+    <div id="notes"></div>
     <div class="card quote" id="quoteCard"></div>
     <div class="card" id="todayCard">
       <div class="hd"><h3 id="recapTitle">Today so far</h3><span class="k" id="recapDate"></span></div>
@@ -1053,6 +1062,40 @@ function renderMyFoods(){
 $("#myFoodsList").addEventListener("click",e=>{const b=e.target.closest("[data-delf]");if(!b)return;foods.mine.splice(+b.dataset.delf,1);saveLater("foods",()=>foods,200);renderMyFoods()});
 
 
+
+/* ================= Messages from Kassam + What's new ================= */
+let SEEN={whatsnew:null,msgs:[]}, NOTES=[];
+function renderNotes(){
+  const R=window.OTW_RELEASE; let h="";
+  NOTES.forEach(m=>{h+=`<div class="note" data-msg="${esc(m.id)}"><div class="lbl">From Kassam</div><h4>${esc(m.title)}</h4><p>${esc(m.body)}</p>
+    <div class="reply" hidden><textarea rows="3" maxlength="2000" placeholder="Your answer goes straight to Kassam."></textarea></div>
+    <div class="acts"><button class="btn primary" data-act="reply">Reply</button><button class="btn" data-act="seen">Got it</button></div></div>`});
+  if(R&&SEEN.whatsnew!==R.id)h+=`<div class="note" data-new="${esc(R.id)}"><div class="lbl">What's new</div><h4>${esc(R.title)}</h4>
+    <ul>${R.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="acts"><button class="btn" data-act="gotnew">Got it</button></div></div>`;
+  $("#notes").innerHTML=h;
+}
+$("#notes").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const card=b.closest(".note"),act=b.dataset.act;
+  if(act==="gotnew"){SEEN.whatsnew=card.dataset.new;Store.set("seen",SEEN);renderNotes();return}
+  const id=card.dataset.msg;
+  if(act==="seen"){SEEN.msgs=[...SEEN.msgs,id].slice(-50);Store.set("seen",SEEN);NOTES=NOTES.filter(m=>m.id!==id);renderNotes();return}
+  if(act==="reply"){
+    const box=card.querySelector(".reply"),ta=box.querySelector("textarea");
+    if(box.hidden){box.hidden=false;b.textContent="Send";ta.focus();return}
+    const v=ta.value.trim();if(!v){toast("Write your answer first");return}
+    b.disabled=true;
+    try{await OTW.sendFeedback(v,"reply:"+id.slice(0,8));toast("Sent to Kassam. Thank you.");
+      SEEN.msgs=[...SEEN.msgs,id].slice(-50);Store.set("seen",SEEN);NOTES=NOTES.filter(m=>m.id!==id);renderNotes()}
+    catch(err){b.disabled=false;toast("Couldn't send. Try again.")}
+  }
+});
+async function loadNotes(){
+  const s=await Store.get("seen");if(s)SEEN={whatsnew:s.whatsnew||null,msgs:Array.isArray(s.msgs)?s.msgs:[]};
+  let msgs=[];try{msgs=await OTW.activeMessages()}catch(e){console.warn("messages",e)}
+  NOTES=msgs.filter(m=>!SEEN.msgs.includes(m.id));renderNotes();
+}
+
 /* ================= Pilot: check-in, feedback, account ================= */
 const CI=[["energy","Energy","drained","charged"],["stress","Stress","calm","maxed out"],["mood","Mood","low","great"],["belief","Belief I can change","barely","fully"]];
 let CK={day0:null,latest:null};
@@ -1140,6 +1183,7 @@ async function boot(){
   if(p)P={start:p.start||null,aim:p.aim||""};
   await loadDay();
   loadPilot();
+  loadNotes();
   $("#status").style.display="none";
   updateStoreNote();
 }
