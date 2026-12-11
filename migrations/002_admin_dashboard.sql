@@ -7,6 +7,7 @@ create table if not exists admin.admins (
   user_id uuid primary key references auth.users (id) on delete cascade,
   added_at timestamptz not null default now()
 );
+alter table admin.admins enable row level security;   -- no policies: only the owner (and the function below) can read it
 
 -- One call returns every dashboard number as JSON.
 -- SECURITY DEFINER lets it read the admin views on the caller's behalf, but it
