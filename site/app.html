@@ -221,6 +221,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
 .mg{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .mg .nm{flex:1}
 .mg button{border:1px solid #fff;color:#fff;border-radius:0;text-transform:uppercase;font-weight:800;padding:6px 10px;font-size:12px}
+.mg button[data-sched]{border-color:var(--line);color:var(--muted);text-transform:none;font-weight:700;min-width:92px}
 .mg button.warn{border-color:var(--bad);color:var(--bad)}
 .addf{display:flex;gap:8px;margin-bottom:8px}
 </style>
@@ -348,6 +349,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
     </div>
     <div class="card">
       <h3>My non-negotiables</h3>
+      <div class="small muted" style="margin-top:4px">Tap a habit's days to switch between Every day, Weekdays and Weekends. Off days don't count against your score or streaks.</div>
       <form class="addf" id="habAdd" style="margin-top:10px"><input id="habIn" placeholder="e.g. Cold shower" maxlength="60" autocomplete="off"><button class="btn primary" type="submit">Add</button></form>
       <div id="habManage"></div>
       <div class="small muted" style="margin-top:8px">Removing a habit keeps its history.</div>
@@ -628,19 +630,23 @@ function totals(d){
 }
 
 /* ================= Habits logic ================= */
-const activeH=k=>H.list.filter(h=>h.created<=k&&(!h.archived||h.archived>k));
+const SCHED={all:"Every day",weekdays:"Weekdays",weekends:"Weekends"}, SCHED_NEXT={all:"weekdays",weekdays:"weekends",weekends:"all"};
+const isWeekend=k=>{const g=parseKey(k).getDay();return g===0||g===6};
+const onDay=(h,k)=>!h.on||h.on==="all"||(h.on==="weekdays"?!isWeekend(k):isWeekend(k));
+const liveH=k=>H.list.filter(h=>h.created<=k&&(!h.archived||h.archived>k));   // all current habits
+const activeH=k=>liveH(k).filter(h=>onDay(h,k));                               // the ones scheduled for that day
 const doneH=(k,id)=>(H.log[k]||[]).includes(id);
 function dayStat(k){const a=activeH(k);const d=a.filter(h=>doneH(k,h.id)).length;return {t:a.length,d,p:a.length?d/a.length:null}}
 function firstHabitDay(){let m=null;H.list.forEach(h=>{if(!m||h.created<m)m=h.created});return m}
-function streakAll(){let d=new Date(),n=0,s=dayStat(keyOf(d));if(!(s.t&&s.d===s.t))d=addDays(d,-1);
-  while(true){s=dayStat(keyOf(d));if(!s.t||s.d<s.t)break;n++;d=addDays(d,-1)}return n}
+function streakAll(){const f=firstHabitDay();if(!f)return 0;let d=new Date(),n=0,s=dayStat(keyOf(d));if(!(s.t&&s.d===s.t))d=addDays(d,-1);
+  while(keyOf(d)>=f){s=dayStat(keyOf(d));if(s.t){if(s.d<s.t)break;n++}d=addDays(d,-1)}return n}
 function bestAll(){const f=firstHabitDay();if(!f)return 0;let d=parseKey(f),end=todayKey(),b=0,c=0;
-  while(keyOf(d)<=end){const s=dayStat(keyOf(d));if(s.t&&s.d===s.t){c++;if(c>b)b=c}else c=0;d=addDays(d,1)}return b}
+  while(keyOf(d)<=end){const s=dayStat(keyOf(d));if(s.t){if(s.d===s.t){c++;if(c>b)b=c}else c=0}d=addDays(d,1)}return b}
 function streakH(h){let d=new Date(),n=0;if(!doneH(keyOf(d),h.id))d=addDays(d,-1);
-  while(keyOf(d)>=h.created&&doneH(keyOf(d),h.id)){n++;d=addDays(d,-1)}return n}
+  while(keyOf(d)>=h.created){const k=keyOf(d);if(onDay(h,k)){if(!doneH(k,h.id))break;n++}d=addDays(d,-1)}return n}
 function rate(days,h){let t=0,dn=0;const d=new Date();
   for(let i=0;i<days;i++){const k=keyOf(addDays(d,-i));
-    if(h){if(k>=h.created&&(!h.archived||h.archived>k)){t++;if(doneH(k,h.id))dn++}}
+    if(h){if(k>=h.created&&(!h.archived||h.archived>k)&&onDay(h,k)){t++;if(doneH(k,h.id))dn++}}
     else{const s=dayStat(k);t+=s.t;dn+=s.d}}
   return t?dn/t:null}
 function toggleHabit(id){
@@ -738,7 +744,9 @@ function renderHabits(){
   let h=hs.map(x=>{const on=doneH(k,x.id),sk=streakH(x);
     return `<div class="habit${on?" on":""}" data-toggle="${esc(x.id)}" role="checkbox" aria-checked="${on}" tabindex="0"><div class="chk">${CHECK}</div><div class="n">${esc(x.name)}</div>${sk?`<div class="s">${sk} day${sk>1?"s":""}</div>`:""}</div>`}).join("");
   if(!H.list.length)h=`<div class="empty">Add your non-negotiables in Setup.</div>`;
-  else if(!hs.length)h=`<div class="empty">No habits were active on this day.</div>`;
+  else if(!hs.length)h=liveH(k).length?`<div class="empty">Nothing scheduled ${isToday?"today":"this day"}. Rest is part of the plan.</div>`:`<div class="empty">No habits were active on this day.</div>`;
+  const off=liveH(k).filter(x=>!onDay(x,k));
+  if(off.length&&hs.length)h+=`<div class="small muted" style="margin-top:8px">Off ${isToday?"today":"this day"}: ${off.map(x=>esc(x.name)).join(", ")}</div>`;
   if(st.t&&st.d===st.t)h+=`<div class="allgood">All non-negotiables handled.${isToday?" Day secured.":""}</div>`;
   $("#habList").innerHTML=h;
   renderRecap();
@@ -1052,12 +1060,16 @@ function fillPlan(){$("#pStart").value=P.start||"";$("#pAim").value=P.aim||""}
 $("#savePlan").onclick=()=>{P.start=$("#pStart").value||null;P.aim=$("#pAim").value.trim();Store.set("program",P);renderProgram();toast("Saved")};
 let pendingRemove=null;
 function renderHabManage(){
-  $("#habManage").innerHTML=activeH(todayKey()).map(x=>`<div class="mg"><div class="nm">${esc(x.name)}</div><button data-rm="${esc(x.id)}" class="${pendingRemove===x.id?"warn":""}">${pendingRemove===x.id?"Tap to confirm":"Remove"}</button></div>`).join("")||`<div class="empty">None yet.</div>`;
+  $("#habManage").innerHTML=liveH(todayKey()).map(x=>`<div class="mg"><div class="nm">${esc(x.name)}</div><button data-sched="${esc(x.id)}" aria-label="Change days for ${esc(x.name)}">${SCHED[x.on||"all"]}</button><button data-rm="${esc(x.id)}" class="${pendingRemove===x.id?"warn":""}">${pendingRemove===x.id?"Tap to confirm":"Remove"}</button></div>`).join("")||`<div class="empty">No non-negotiables yet.</div>`;
 }
 $("#habAdd").addEventListener("submit",e=>{e.preventDefault();const v=$("#habIn").value.trim();if(!v)return;
   H.list.push({id:"h"+Date.now().toString(36),name:v.slice(0,60),created:todayKey()});$("#habIn").value="";
   Store.set("habits",H);renderHabManage();renderHabits();toast("Added")});
-$("#habManage").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm;
+$("#habManage").addEventListener("click",e=>{
+  const sc=e.target.closest("[data-sched]");
+  if(sc){const h=H.list.find(x=>x.id===sc.dataset.sched);if(!h)return;h.on=SCHED_NEXT[h.on||"all"];if(h.on==="all")delete h.on;
+    Store.set("habits",H);renderHabManage();renderHabits();toast(`${h.name}: ${SCHED[h.on||"all"]}`);return}
+  const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm;
   if(pendingRemove!==id){pendingRemove=id;renderHabManage();return}
   pendingRemove=null;const h=H.list.find(x=>x.id===id);if(!h)return;
   const used=Object.keys(H.log).some(k=>H.log[k].includes(id)&&k!==todayKey());

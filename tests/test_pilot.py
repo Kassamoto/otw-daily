@@ -169,6 +169,19 @@ async def run():
         if "calories" in (await pg.inner_text("#scoreParts")).lower(): errs.append("calories still scored after turning food tracking off")
         if os.environ.get("SHOT4"):
             await pg.locator("#todayCard").scroll_into_view_if_needed(); await pg.screenshot(path=os.environ["SHOT4"])
+        # habit schedules: move one habit to the days that exclude today → it drops out of today's count
+        import datetime as _dt
+        await pg.click('nav.tabs [data-v="setup"]')
+        before_total = int((await pg.inner_text("#habK")).split("/")[-1])
+        clicks = 2 if _dt.date.today().weekday() < 5 else 1        # weekday → set Weekends (2 taps); weekend → Weekdays (1 tap)
+        for _ in range(clicks): await pg.click("#habManage [data-sched] >> nth=0")
+        await pg.wait_for_timeout(300)
+        h0 = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))["habits"]["list"][0]
+        if h0.get("on") not in ("weekdays", "weekends"): errs.append(f"habit schedule not saved: {h0}")
+        await pg.click('nav.tabs [data-v="today"]')
+        after_total = int((await pg.inner_text("#habK")).split("/")[-1])
+        if after_total != before_total - 1: errs.append(f"off-day habit still counted today ({before_total} → {after_total})")
+        if "off today" not in (await pg.inner_text("#habList")).lower(): errs.append("'Off today' note missing")
         await pg.click('nav.tabs [data-v="setup"]')
         await pg.click('#accSetup [data-accent="#ff6b1a"]'); await pg.wait_for_timeout(800)
         db2 = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))
