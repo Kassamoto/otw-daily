@@ -102,6 +102,23 @@ async def run():
         await pg.click("#nextBtn")
         await pg.wait_for_url("**/app.html", timeout=6000); await pg.wait_for_timeout(1500)
 
+        # walkthrough: shows on first open, every step finds its target, Done marks it seen
+        if not await pg.locator("#tour").count(): errs.append("walkthrough didn't start on first open")
+        else:
+            steps = await pg.evaluate("OTWTour.STEPS.length")
+            for n in range(steps):
+                hole = await pg.evaluate("(()=>{const h=document.querySelector('.tour-hole').getBoundingClientRect();return [h.width,h.height]})()")
+                tgt = await pg.evaluate(f"OTWTour.STEPS[{n}].target")
+                if tgt and (hole[0] < 10 or hole[1] < 10): errs.append(f"walkthrough step {n+1} couldn't find {tgt}")
+                if os.environ.get("TOURSHOTS") and n in (0, 2, 4, 10): await pg.screenshot(path=f"/tmp/tour{n}.png")
+                await pg.click(".tour-next"); await pg.wait_for_timeout(120)
+            if await pg.locator("#tour").count(): errs.append("walkthrough didn't close on Done")
+            seen = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')")).get("seen", {})
+            if not seen.get("tour"): errs.append("walkthrough not marked as seen")
+            await pg.click("#helpBtn"); await pg.wait_for_timeout(200)
+            if not await pg.locator("#tour").count(): errs.append("? button didn't replay the walkthrough")
+            await pg.click(".tour-skip"); await pg.wait_for_timeout(150)
+
         # 3. app
         db = json.loads(await pg.evaluate("localStorage.getItem('__mockdb')"))
         for k in ["onboarding", "program", "habits", "settings", "checkins"]:

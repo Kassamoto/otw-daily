@@ -57,6 +57,8 @@ async def run():
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(f"page error: {e}"))
         await pg.goto("http://127.0.0.1:8767/app.html"); await pg.wait_for_timeout(1800)
+        if not await pg.locator("#tour").count(): errs.append("existing tester didn't get the walkthrough")
+        else: await pg.click(".tour-skip"); await pg.wait_for_timeout(150)
         if "app.html" not in pg.url: errs.append(f"existing tester was sent away to {pg.url}")
         # today: Rebuild default routine (5 steps), What's new shows, Day 10 check-in shows (logged yesterday)
         summ = await pg.inner_text("#sumRhythm")

@@ -1,6 +1,7 @@
 # Changelog
 
 ## v0.2 · release 2026-12-21
+- Walkthrough: a 12-step spotlight tour shown once on first open (new and existing testers), replayable from the ? button in the header or Setup → Account (site/tour.js).
 - Non-negotiables by day: every day / weekdays / weekends, set per habit in Setup. Off days don't count in the score, streaks or the dashboard (migration 005).
 - Personal day score: built from each person's non-negotiables (×3), their routine, proof action (if in their routine), the food tracking they chose, water and night log. Tap "what counts" to see the breakdown.
 - Editable morning routine in Setup (rename, reorder, minutes, add/remove; max 10). Starts from the level's default: Reset 5 min, Rebuild 10 min, All in full. Migration 004 switches the dashboard to % of routine done.

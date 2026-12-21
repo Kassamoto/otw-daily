@@ -14,6 +14,7 @@ It takes about 15 minutes. If any step fails, don't merge: fix it on the branch 
 ## 3. Be a stranger (on the Deploy Preview link, on your phone)
 - [ ] Open the preview in a private window. Create a **new** account (e.g. you+test1221@gmail.com).
 - [ ] Go through onboarding without skipping. Does every screen make sense to someone who's never met you?
+- [ ] The walkthrough starts on its own; tap through all of it. Every step points at the right thing.
 - [ ] Today: nothing personal to you shows (your Aim, your name, your story). The What's new card shows.
 - [ ] Tap through Today, Fuel, Progress, Setup. Try the thing this release changed.
 - [ ] Nothing overlaps the bottom tabs or the Next button.

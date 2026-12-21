@@ -9,6 +9,7 @@
 <script src="/whatsnew.js"></script>
 <script src="/checkins.js"></script>
 <script src="/routine.js"></script>
+<script src="/tour.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,6 +48,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .logo{display:block;height:42px;width:auto}
 .datenav{display:flex;align-items:center;gap:4px;background:#000;border:1.5px solid #fff;padding:2px}
 .datenav button{width:34px;height:34px;color:#fff!important;font-size:18px;color:var(--muted)}
+.helpbtn{width:38px;height:38px;flex:none;border:1.5px solid #fff;background:#000;color:#fff;font-family:var(--hd);font-weight:800;font-size:16px;cursor:pointer}
+.helpbtn:active{background:var(--card2)}
 .datenav button:active{background:var(--card2)}
 .datenav .d{min-width:96px;text-align:center;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .note{border:1px solid var(--line);border-left:3px solid var(--warn);padding:14px;margin-bottom:12px}
@@ -235,6 +238,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <div class="d" id="dateLabel">Today</div>
       <button id="nextDay" aria-label="Next day">›</button>
     </div>
+    <button id="helpBtn" class="helpbtn" aria-label="How to use the app" title="How to use the app">?</button>
   </header>
   <div class="status" id="status"><span class="spin"></span>Loading your log…</div>
 
@@ -447,6 +451,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <h3>Account</h3>
       <div class="small muted" id="acctEmail" style="margin-top:4px"></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="tourReplay">Replay the walkthrough</button>
         <button class="btn" id="signOut">Sign out</button>
         <button class="btn" id="delAll">Delete all my data</button>
       </div>
@@ -1138,6 +1143,18 @@ $("#rtSave").onclick=()=>{const clean=OTWRoutine.sanitize(DRAFT);if(!clean){toas
   ROUTINE=clean;Store.set("routine",{steps:ROUTINE});loadRoutineEditor();renderRhythm();renderRecap();toast("Routine saved")};
 $("#trackSel").onchange=e=>{settings.track=e.target.value;Store.set("settings",settings);renderRecap();toast("Score updated")};
 
+
+/* ================= Walkthrough ================= */
+const TOUR_ID="2026-12-21";   // bump to show an updated walkthrough to everyone once
+function startTour(){
+  OTWTour.start({
+    before:s=>{if(s.view&&curView!==s.view)showView(s.view)},
+    onDone:()=>{if(SEEN.tour!==TOUR_ID){SEEN.tour=TOUR_ID;Store.set("seen",SEEN)}}
+  });
+}
+$("#helpBtn").onclick=startTour;
+$("#tourReplay").onclick=()=>{showView("today");setTimeout(startTour,150)};
+
 /* ================= Team messages, check-ins, What's new ================= */
 let SEEN={whatsnew:null,msgs:[],ci:{},replyAt:null}, NOTES=[], DUE=null;
 function renderNotes(){
@@ -1196,11 +1213,12 @@ async function pickCheckin(){
 }
 async function loadNotes(){
   const s=await Store.get("seen");
-  if(s)SEEN={whatsnew:s.whatsnew||null,msgs:Array.isArray(s.msgs)?s.msgs:[],ci:s.ci&&typeof s.ci==="object"?s.ci:{},replyAt:s.replyAt||null};
+  if(s)SEEN={whatsnew:s.whatsnew||null,msgs:Array.isArray(s.msgs)?s.msgs:[],ci:s.ci&&typeof s.ci==="object"?s.ci:{},replyAt:s.replyAt||null,tour:s.tour||null};
   let msgs=[];try{msgs=await OTW.activeMessages()}catch(e){console.warn("messages",e)}
   NOTES=msgs.filter(m=>!SEEN.msgs.includes(m.id));
   try{await pickCheckin()}catch(e){console.warn("check-in",e)}
   renderNotes();
+  if(SEEN.tour!==TOUR_ID&&curView==="today")setTimeout(startTour,600);   // first open: walk them through
 }
 
 /* ================= Pilot: check-in, feedback, account ================= */
