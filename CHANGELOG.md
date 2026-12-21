@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2 · release 2026-12-18
+## v0.2 · release 2026-12-21
 - Personal day score: built from each person's non-negotiables (×3), their routine, proof action (if in their routine), the food tracking they chose, water and night log. Tap "what counts" to see the breakdown.
 - Editable morning routine in Setup (rename, reorder, minutes, add/remove; max 10). Starts from the level's default: Reset 5 min, Rebuild 10 min, All in full. Migration 004 switches the dashboard to % of routine done.
 - Setup: choose food tracking (water only / calories / calories + protein).

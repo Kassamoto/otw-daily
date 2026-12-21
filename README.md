@@ -26,7 +26,7 @@ Live: https://otw-daily.netlify.app · https://app.onlythewillingco.com
 - `main` = what testers have. `next` = this week's work, collecting for Friday.
 - Features branch off `next` and merge into `next` (pull request → green checks → preview → merge).
 - Urgent bug fixes can still go straight to `main`.
-- **Friday:** update `site/whatsnew.js` (new `id` = the date, new items), then open a pull request
+- **Friday:** follow `RELEASE_CHECKLIST.md`. Update `site/whatsnew.js` (new `id` = the date, new items), then open a pull request
   from `next` into `main` titled "Release YYYY-MM-DD" and merge it. Everyone sees the What's new card once.
 - Run any new `migrations/` file in Supabase **before** merging the release.
 
