@@ -12,11 +12,24 @@ Live: https://otw-daily.netlify.app · https://app.onlythewillingco.com
 | `site/onboarding.html` | Setup questions, AI coach chat, level scoring, Aim |
 | `site/app.html` | The daily app: Today, Fuel, Progress, Setup |
 | `site/admin.html` | Private pilot dashboard (admins only, totals only) |
+| `site/whatsnew.js` | This week's "What's new" card (edit every Friday) |
+| `site/checkins.js` | Automatic check-in schedule and rules (Days 2, 5, 7, 10, 14, 21, 28) |
+| `site/routine.js` | Routine defaults by level + the personal day score rules |
+| `site/tour.js` | The walkthrough steps (bump `TOUR_ID` in app.html to show an updated tour once) |
 | `site/core.js` | Shared toolbox: Supabase connection, saving/loading, AI calls |
 | `netlify/functions/ai.mts` | Server function that holds the Anthropic key and calls Claude |
 | `migrations/` | Database changes, numbered, run in order in Supabase SQL Editor |
 | `tests/test_pilot.py` | End-to-end test against a fake backend |
 | `docs/OTW-Daily-Code-Guide.pdf` | How the code works |
+
+## Weekly releases (Fridays)
+
+- `main` = what testers have. `next` = this week's work, collecting for Friday.
+- Features branch off `next` and merge into `next` (pull request → green checks → preview → merge).
+- Urgent bug fixes can still go straight to `main`.
+- **Friday:** follow `RELEASE_CHECKLIST.md`. Update `site/whatsnew.js` (new `id` = the date, new items), then open a pull request
+  from `next` into `main` titled "Release YYYY-MM-DD" and merge it. Everyone sees the What's new card once.
+- Run any new `migrations/` file in Supabase **before** merging the release.
 
 ## How changes ship
 

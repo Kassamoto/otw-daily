@@ -7,7 +7,7 @@ SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 SAMPLE = {
   "generated_at": "2026-12-11T15:00:00Z",
   "overview": {"signed_up": 9, "finished_onboarding": 7, "level_reset": 2, "level_rebuild": 4, "level_allin": 1, "active_last_24h": 4, "active_last_7d": 6},
-  "daily": [{"day": f"2026-12-{d:02d}", "people_logged": p, "avg_rhythm_steps_of_6": 3.5, "pct_night_log": 60, "pct_food_logged": 40, "avg_water_cups": 5.2, "pct_proof_action": 70}
+  "daily": [{"day": f"2026-12-{d:02d}", "people_logged": p, "pct_rhythm": 58, "pct_night_log": 60, "pct_food_logged": 40, "avg_water_cups": 5.2, "pct_proof_action": 70}
             for d, p in [(11, 4), (10, 6), (9, 5), (8, 3)]],
   "habits_daily": [{"day": f"2026-12-{d:02d}", "people": 4, "pct_habits_done": v} for d, v in [(11, 55), (10, 72), (9, 64)]],
   "retention": [{"days_logged": 1, "people": 2}, {"days_logged": 3, "people": 3}, {"days_logged": 5, "people": 2}],
@@ -16,14 +16,16 @@ SAMPLE = {
   "whys": [{"reason": "reset", "people": 5}, {"reason": "body", "people": 3}],
   "colors": [{"color": "#12b6f8", "people": 4}, {"color": "#c6ff00", "people": 3}],
   "tones": [{"tone": "steady", "people": 4}, {"tone": "direct", "people": 3}],
-  "feedback": [{"created_at": "2026-12-11T14:00:00Z", "screen": "today", "message": "Love the <b>recap</b>"}],
+  "feedback": [{"created_at": "2026-12-11T14:00:00Z", "screen": "today", "message": "Love the <b>recap</b>"}, {"created_at": "2026-12-11T14:05:00Z", "screen": "reply:m1234567", "message": "Going well"}],
 }
 
 def mock(mode):
     user = "null" if mode == "signed_out" else '{"id":"u1","email":"k@example.com"}'
     rpc = (f'return {{data:{json.dumps(SAMPLE)},error:null}}' if mode == "admin"
            else 'return {data:null,error:{message:"not authorized",code:"42501"}}')
-    return f'export const sb={{async rpc(){{ {rpc} }}}};export async function currentUser(){{return {user}}}'
+    msgs = '[{id:"m1234567-aaaa",title:"Day 10 check-in",body:"How is it going?",created_at:"2026-12-11T10:00:00Z"}]'
+    return (f'window.__rpc=[];export const sb={{async rpc(n,a){{ window.__rpc.push([n,a]); if(n!=="admin_dashboard") return {{data:null,error:null}}; {rpc} }}}};'
+            f'export async function currentUser(){{return {user}}};export async function activeMessages(){{return {msgs}}}')
 
 def serve_js(body):
     async def handler(route, request=None):
@@ -58,6 +60,14 @@ async def run():
                 if await pg.locator(".cols .col").count() != 7: errs.append("admin: wrong number of columns")
                 if await pg.locator(".cols .col").count(): await pg.click(".cols .col >> nth=1")
                 if not await pg.is_visible("#tip"): errs.append("admin: tap tooltip didn't show")
+                if "Reply to “Day 10 check-in”" not in txt: errs.append("admin: reply not labeled with its message")
+                if "1 reply" not in txt: errs.append("admin: reply count missing")
+                await pg.fill("#mTitle", "Week 2"); await pg.fill("#mBody", "Keep going"); await pg.click("#mPost"); await pg.wait_for_timeout(300)
+                calls = await pg.evaluate("window.__rpc.map(c=>c[0])")
+                if "admin_post_message" not in calls: errs.append("admin: post message not called")
+                await pg.click('[data-end]'); await pg.click('[data-end]'); await pg.wait_for_timeout(300)
+                calls = await pg.evaluate("window.__rpc.map(c=>c[0])")
+                if "admin_end_message" not in calls: errs.append("admin: end message not called")
                 if os.environ.get("SHOT"):
                     await pg.screenshot(path=os.environ["SHOT"], full_page=True)
             await ctx.close()

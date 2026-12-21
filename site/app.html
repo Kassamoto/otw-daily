@@ -6,6 +6,10 @@
 <title>OTW Daily</title>
 <style>#nl-badge-frame,.nl-badge{display:none!important}</style>
 <script src="/accent.js"></script>
+<script src="/whatsnew.js"></script>
+<script src="/checkins.js"></script>
+<script src="/routine.js"></script>
+<script src="/tour.js"></script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,8 +48,25 @@ header{display:flex;align-items:center;justify-content:space-between;padding:6px
 .logo{display:block;height:42px;width:auto}
 .datenav{display:flex;align-items:center;gap:4px;background:#000;border:1.5px solid #fff;padding:2px}
 .datenav button{width:34px;height:34px;color:#fff!important;font-size:18px;color:var(--muted)}
+.helpbtn{width:38px;height:38px;flex:none;border:1.5px solid #fff;background:#000;color:#fff;font-family:var(--hd);font-weight:800;font-size:16px;cursor:pointer}
+.helpbtn:active{background:var(--card2)}
 .datenav button:active{background:var(--card2)}
 .datenav .d{min-width:96px;text-align:center;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.note{border:1px solid var(--line);border-left:3px solid var(--warn);padding:14px;margin-bottom:12px}
+.note .lbl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
+.note h4{font-family:var(--hd);font-size:15px;text-transform:uppercase;margin:6px 0 0}
+.note p{margin:8px 0 0;line-height:1.5;white-space:pre-wrap;color:#e6e6e6}
+.note ul{margin:8px 0 0;padding-left:18px;line-height:1.5;color:#e6e6e6}
+.note .acts{display:flex;gap:8px;margin-top:12px}
+.note textarea{width:100%;margin-top:10px}
+#scoreParts{margin:4px 0 10px}
+#scoreParts .done{color:var(--warn);font-weight:800}
+.rt{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;margin-top:8px}
+.rt input{padding:9px 10px}
+.rt .ctl{display:flex;gap:4px}
+.rt .ctl button{background:none;border:1px solid var(--line);color:var(--text);width:34px;height:38px;font-size:15px;cursor:pointer}
+.rt .ctl button:disabled{opacity:.3}
+.rt small{grid-column:1/-1;color:var(--muted);margin-top:-2px}
 .card{background:var(--card);border:0;border-top:2px solid #fff;border-radius:0;padding:14px 2px 18px;margin-bottom:6px}
 .card h3{margin:0;font-size:15px;font-weight:700}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
@@ -203,6 +224,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
 .mg{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .mg .nm{flex:1}
 .mg button{border:1px solid #fff;color:#fff;border-radius:0;text-transform:uppercase;font-weight:800;padding:6px 10px;font-size:12px}
+.mg button[data-sched]{border-color:var(--line);color:var(--muted);text-transform:none;font-weight:700;min-width:92px}
 .mg button.warn{border-color:var(--bad);color:var(--bad)}
 .addf{display:flex;gap:8px;margin-bottom:8px}
 </style>
@@ -216,15 +238,18 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <div class="d" id="dateLabel">Today</div>
       <button id="nextDay" aria-label="Next day">›</button>
     </div>
+    <button id="helpBtn" class="helpbtn" aria-label="How to use the app" title="How to use the app">?</button>
   </header>
   <div class="status" id="status"><span class="spin"></span>Loading your log…</div>
 
   <!-- TODAY -->
   <section class="view on" id="v-today">
+    <div id="notes"></div>
     <div class="card quote" id="quoteCard"></div>
     <div class="card" id="todayCard">
       <div class="hd"><h3 id="recapTitle">Today so far</h3><span class="k" id="recapDate"></span></div>
       <div class="score" id="scoreBox"></div>
+        <div id="scoreParts" class="small" hidden></div>
       <div class="proofline" id="proofLine"></div>
       <div id="flags"></div>
 
@@ -328,6 +353,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
     </div>
     <div class="card">
       <h3>My non-negotiables</h3>
+      <div class="small muted" style="margin-top:4px">Tap a habit's days to switch between Every day, Weekdays and Weekends. Off days don't count against your score or streaks.</div>
       <form class="addf" id="habAdd" style="margin-top:10px"><input id="habIn" placeholder="e.g. Cold shower" maxlength="60" autocomplete="off"><button class="btn primary" type="submit">Add</button></form>
       <div id="habManage"></div>
       <div class="small muted" style="margin-top:8px">Removing a habit keeps its history.</div>
@@ -384,6 +410,25 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <div class="hd"><h3>System check</h3><button class="btn" id="runCheck">Run</button></div>
       <div id="checkOut" class="small muted">Checks sync, saved data and habit history.</div>
     </div>
+    <div class="card" id="routineCard">
+      <h3>Morning routine</h3>
+      <div class="small muted" style="margin-top:4px">Make it yours: rename, reorder, change the minutes, add or remove steps. <b id="rtTotal"></b></div>
+      <div id="rtList"></div>
+      <select id="rtAdd" style="margin-top:10px" aria-label="Add a step"></select>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn primary" id="rtSave">Save routine</button>
+        <button class="btn" id="rtReset">Reset to my level</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>What counts in your score</h3>
+      <div class="small muted" style="margin-top:4px">Your non-negotiables (×3), your routine, water and the night log always count. Pick what food tracking counts.</div>
+      <select id="trackSel" style="margin-top:10px" aria-label="Food tracking">
+        <option value="none">Water only: no food tracking</option>
+        <option value="cal">Calories</option>
+        <option value="macros">Calories + protein</option>
+      </select>
+    </div>
     <div class="card">
       <h3>Your color</h3>
       <div class="small muted" style="margin-top:4px">Your highlight across the app.</div>
@@ -398,7 +443,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
     </div>
     <div class="card">
       <h3>Send feedback</h3>
-      <div class="small muted" style="margin-top:4px">Something broken, confusing or great? This goes straight to Kassam.</div>
+      <div class="small muted" style="margin-top:4px">Something broken, confusing or great? This goes straight to the OTW team.</div>
       <textarea id="fbIn" rows="3" maxlength="4000" placeholder="What happened, and what did you expect?"></textarea>
       <div style="margin-top:12px"><button class="btn primary" id="fbSend">Send</button></div>
     </div>
@@ -406,6 +451,7 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;font-w
       <h3>Account</h3>
       <div class="small muted" id="acctEmail" style="margin-top:4px"></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="tourReplay">Replay the walkthrough</button>
         <button class="btn" id="signOut">Sign out</button>
         <button class="btn" id="delAll">Delete all my data</button>
       </div>
@@ -589,19 +635,23 @@ function totals(d){
 }
 
 /* ================= Habits logic ================= */
-const activeH=k=>H.list.filter(h=>h.created<=k&&(!h.archived||h.archived>k));
+const SCHED={all:"Every day",weekdays:"Weekdays",weekends:"Weekends"}, SCHED_NEXT={all:"weekdays",weekdays:"weekends",weekends:"all"};
+const isWeekend=k=>{const g=parseKey(k).getDay();return g===0||g===6};
+const onDay=(h,k)=>!h.on||h.on==="all"||(h.on==="weekdays"?!isWeekend(k):isWeekend(k));
+const liveH=k=>H.list.filter(h=>h.created<=k&&(!h.archived||h.archived>k));   // all current habits
+const activeH=k=>liveH(k).filter(h=>onDay(h,k));                               // the ones scheduled for that day
 const doneH=(k,id)=>(H.log[k]||[]).includes(id);
 function dayStat(k){const a=activeH(k);const d=a.filter(h=>doneH(k,h.id)).length;return {t:a.length,d,p:a.length?d/a.length:null}}
 function firstHabitDay(){let m=null;H.list.forEach(h=>{if(!m||h.created<m)m=h.created});return m}
-function streakAll(){let d=new Date(),n=0,s=dayStat(keyOf(d));if(!(s.t&&s.d===s.t))d=addDays(d,-1);
-  while(true){s=dayStat(keyOf(d));if(!s.t||s.d<s.t)break;n++;d=addDays(d,-1)}return n}
+function streakAll(){const f=firstHabitDay();if(!f)return 0;let d=new Date(),n=0,s=dayStat(keyOf(d));if(!(s.t&&s.d===s.t))d=addDays(d,-1);
+  while(keyOf(d)>=f){s=dayStat(keyOf(d));if(s.t){if(s.d<s.t)break;n++}d=addDays(d,-1)}return n}
 function bestAll(){const f=firstHabitDay();if(!f)return 0;let d=parseKey(f),end=todayKey(),b=0,c=0;
-  while(keyOf(d)<=end){const s=dayStat(keyOf(d));if(s.t&&s.d===s.t){c++;if(c>b)b=c}else c=0;d=addDays(d,1)}return b}
+  while(keyOf(d)<=end){const s=dayStat(keyOf(d));if(s.t){if(s.d===s.t){c++;if(c>b)b=c}else c=0}d=addDays(d,1)}return b}
 function streakH(h){let d=new Date(),n=0;if(!doneH(keyOf(d),h.id))d=addDays(d,-1);
-  while(keyOf(d)>=h.created&&doneH(keyOf(d),h.id)){n++;d=addDays(d,-1)}return n}
+  while(keyOf(d)>=h.created){const k=keyOf(d);if(onDay(h,k)){if(!doneH(k,h.id))break;n++}d=addDays(d,-1)}return n}
 function rate(days,h){let t=0,dn=0;const d=new Date();
   for(let i=0;i<days;i++){const k=keyOf(addDays(d,-i));
-    if(h){if(k>=h.created&&(!h.archived||h.archived>k)){t++;if(doneH(k,h.id))dn++}}
+    if(h){if(k>=h.created&&(!h.archived||h.archived>k)&&onDay(h,k)){t++;if(doneH(k,h.id))dn++}}
     else{const s=dayStat(k);t+=s.t;dn+=s.d}}
   return t?dn/t:null}
 function toggleHabit(id){
@@ -655,43 +705,42 @@ function habitByName(rx){return activeH(keyOf(cur)).find(h=>rx.test(h.name))}
 function setHabit(id,on){const k=keyOf(cur);if(k>todayKey())return;const arr=H.log[k]||[];const i=arr.indexOf(id);
   if(on&&i<0)arr.push(id);else if(!on&&i>=0)arr.splice(i,1);else return;
   if(arr.length)H.log[k]=arr;else delete H.log[k];saveLater("habits",()=>H,300);renderHabits()}
+let LEVEL="allin", ROUTINE=OTWRoutine.forLevel("allin");
 function renderRhythm(){
   const n=progDay(), started=n&&n>=1&&n<=30;
   const aim=(P.aim&&P.aim.trim())?P.aim.trim():STARTER_AIM;
   const aff=AFF[started?n-1:dayNum(cur)%AFF.length];
-  const mr=day.mr||[], doneN=[0,1,2,3,4,5].filter(i=>mr[i]).length;
-  const STEPS=[
-    ["Stillness",3,"Eyes closed, slow breaths. Name the old feeling."],
-    ["Read your Aim aloud",1,"Out loud, slowly, like it's already done."],
-    ["Rehearse",5,"See one moment today handled the new way."],
-    ["Affirmation",3,"Write it 3× in your journal."],
-    ["Proof action",3,"One small, real thing the new you does today."],
-    ["If-then plan",1,"Name what could get in the way, and your move."]];
+  const done=new Set(OTWRoutine.doneIds(day)), doneN=ROUTINE.filter(x=>done.has(x.id)).length;
   const st=habitByName(/stretch/i), stOn=st&&doneH(keyOf(cur),st.id);
-  const all=doneN===6&&(!st||stOn);
+  const all=doneN===ROUTINE.length&&(!st||stOn);
   const sum=$("#sumRhythm");
-  sum.textContent=all?"✓ Done":`${doneN}/6${st?(stOn?" · stretch ✓":" · stretch –"):""}`;
+  sum.textContent=all?"✓ Done":`${doneN}/${ROUTINE.length}${st?(stOn?" · stretch ✓":" · stretch –"):""}`;
   sum.className=all?"done":"todo";
-  $("#rhythmCard").innerHTML=STEPS.map((x,i)=>`<div class="mrow${mr[i]?" on":""}" data-mr="${i}"><div class="num">${i+1}</div><div class="nm"><span>${esc(x[0])}</span><small>${esc(x[2])}</small></div><div class="tm">${x[1]} min</div></div>
-      ${i===1?`<div class="featline">${esc(aim)}</div>`:""}
-      ${i===3?`<div class="featline">${esc(aff)}</div>`:""}
-      ${i===4?`<input id="proofIn" placeholder="Today's proof action" maxlength="140" style="margin:6px 0 4px 0">`:""}
-      ${i===5?`<div class="ifthen"><span>If</span><input id="obsIn" placeholder="I'm tired after work" maxlength="90"><span>I will</span><input id="planIn" placeholder="do 10 minutes anyway" maxlength="90"></div>`:""}`).join("")+
-    (st?`<div class="mrow${stOn?" on":""}" data-stretch="1"><div class="num">+</div><div class="nm"><span>Then: stretch</span><small>Right after the rhythm, before the phone.</small></div><div class="tm">10–15 min</div></div>`:"");
-  const pi=$("#proofIn");pi.value=day.proof||"";pi.oninput=()=>{day.proof=pi.value;saveDay();renderRecap();renderNightFold()};
-  const oi=$("#obsIn"),li=$("#planIn");oi.value=day.obs||"";li.value=day.plan||"";
-  oi.oninput=()=>{day.obs=oi.value;saveDay();renderRecap()};li.oninput=()=>{day.plan=li.value;saveDay();renderRecap()};
+  $("#rhythmCard").innerHTML=ROUTINE.map((x,i)=>`<div class="mrow${done.has(x.id)?" on":""}" data-mr="${esc(x.id)}"><div class="num">${i+1}</div><div class="nm"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:""}</div><div class="tm">${x.min} min</div></div>
+      ${x.kind==="aim"?`<div class="featline">${esc(aim)}</div>`:""}
+      ${x.kind==="aff"?`<div class="featline">${esc(aff)}</div>`:""}
+      ${x.kind==="proof"?`<input id="proofIn" placeholder="Today's proof action" maxlength="140" style="margin:6px 0 4px 0">`:""}
+      ${x.kind==="ifthen"?`<div class="ifthen"><span>If</span><input id="obsIn" placeholder="I'm tired after work" maxlength="90"><span>I will</span><input id="planIn" placeholder="do 10 minutes anyway" maxlength="90"></div>`:""}`).join("")+
+    (st?`<div class="mrow${stOn?" on":""}" data-stretch="1"><div class="num">+</div><div class="nm"><span>Then: stretch</span><small>Right after the rhythm, before the phone.</small></div><div class="tm">10–15 min</div></div>`:"")+
+    `<div class="small muted" style="margin:10px 0 2px">${OTWRoutine.minutes(ROUTINE)} min total · <a href="#" data-go="setup" style="color:inherit">Edit routine</a></div>`;
+  const pi=$("#proofIn");if(pi){pi.value=day.proof||"";pi.oninput=()=>{day.proof=pi.value;saveDay();renderRecap();renderNightFold()}}
+  const oi=$("#obsIn"),li=$("#planIn");
+  if(oi){oi.value=day.obs||"";li.value=day.plan||"";oi.oninput=()=>{day.obs=oi.value;saveDay();renderRecap()};li.oninput=()=>{day.plan=li.value;saveDay();renderRecap()}}
+  $("#rhythmCard [data-go]").onclick=e=>{e.preventDefault();showView("setup");$("#routineCard").scrollIntoView({block:"start"})};
 }
-function markStep(i,on){
-  day.mr=day.mr||[];day.mr[i]=on;saveDay();renderRecap();
-  if([0,1,2,3,4,5].every(j=>day.mr[j])){const h=habitByName(/morning rhythm/i);if(h&&!doneH(keyOf(cur),h.id)){setHabit(h.id,true);toast("Morning rhythm done")}}
+function markStep(id,on){
+  const set=new Set(OTWRoutine.doneIds(day));
+  if(on)set.add(id);else set.delete(id);
+  day.rd=ROUTINE.map(x=>x.id).filter(x=>set.has(x));day.rt=ROUTINE.length;
+  saveDay();renderRecap();
+  if(ROUTINE.every(x=>set.has(x.id))){const h=habitByName(/morning rhythm/i);if(h&&!doneH(keyOf(cur),h.id)){setHabit(h.id,true);toast("Morning rhythm done")}}
   renderRhythm();
 }
 $("#rhythmCard").addEventListener("click",e=>{
-  if(e.target.closest("input"))return;
+  if(e.target.closest("input,a"))return;
   const sr=e.target.closest("[data-stretch]");
   if(sr){const h=habitByName(/stretch/i);if(h){setHabit(h.id,!doneH(keyOf(cur),h.id));renderRhythm()}return}
-  const st=e.target.closest("[data-mr]");if(st){const i=+st.dataset.mr;markStep(i,!(day.mr&&day.mr[i]))}
+  const st=e.target.closest("[data-mr]");if(st){const id=st.dataset.mr;markStep(id,!OTWRoutine.doneIds(day).includes(id))}
 });
 function renderHabits(){
   const k=keyOf(cur), hs=activeH(k), st=dayStat(k), isToday=k===todayKey();
@@ -700,35 +749,41 @@ function renderHabits(){
   let h=hs.map(x=>{const on=doneH(k,x.id),sk=streakH(x);
     return `<div class="habit${on?" on":""}" data-toggle="${esc(x.id)}" role="checkbox" aria-checked="${on}" tabindex="0"><div class="chk">${CHECK}</div><div class="n">${esc(x.name)}</div>${sk?`<div class="s">${sk} day${sk>1?"s":""}</div>`:""}</div>`}).join("");
   if(!H.list.length)h=`<div class="empty">Add your non-negotiables in Setup.</div>`;
-  else if(!hs.length)h=`<div class="empty">No habits were active on this day.</div>`;
+  else if(!hs.length)h=liveH(k).length?`<div class="empty">Nothing scheduled ${isToday?"today":"this day"}. Rest is part of the plan.</div>`:`<div class="empty">No habits were active on this day.</div>`;
+  const off=liveH(k).filter(x=>!onDay(x,k));
+  if(off.length&&hs.length)h+=`<div class="small muted" style="margin-top:8px">Off ${isToday?"today":"this day"}: ${off.map(x=>esc(x.name)).join(", ")}</div>`;
   if(st.t&&st.d===st.t)h+=`<div class="allgood">All non-negotiables handled.${isToday?" Day secured.":""}</div>`;
   $("#habList").innerHTML=h;
   renderRecap();
 }
+let scoreOpen=false;
 function renderRecap(){
   if(!$("#scoreBox"))return;
   const k=keyOf(cur), hs=dayStat(k), t=totals(day), goal=+settings.goal||0, rem=goal-t.kcal;
-  const mrN=[0,1,2,3,4,5].filter(i=>(day.mr||[])[i]).length;
   const protOk=t.p>=(+settings.p||0)*0.9, calOk=t.kcal>0&&rem>=-100;
   const wGoal=+settings.water||8, w=day.water||0;
   const night=!!((day.evidence||"").trim()&&(day.catch||"").trim());
-  const parts=[hs.t?hs.d/hs.t:0, mrN/6, (day.proof||"").trim()?1:0, calOk?1:0, protOk?1:0, Math.min(1,w/wGoal), night?1:0];
-  const wts=[3,1,1,1,1,1,1];
-  const score=Math.round(parts.reduce((a,v,i)=>a+v*wts[i],0)/wts.reduce((a,b)=>a+b,0)*100);
+  const SC=OTWRoutine.score({day,routine:ROUTINE,habits:{done:hs.d,total:hs.t},settings,totals:t}), score=SC.value, food=SC.track!=="none";
   const hour=new Date().getHours(), isToday=k===todayKey();
   const expected=isToday?Math.max(1,Math.round(wGoal*Math.min(1,Math.max(0,(hour-8)/14)))):wGoal;
   const lowWater=w<expected&&(!isToday||hour>=11);
   $("#recapTitle").textContent=isToday?"Today so far":"Day recap";
   $("#recapDate").textContent=cur.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
-  $("#scoreBox").innerHTML=`<b>${score}</b><span class="muted small">day score / 100</span>`;
+  $("#scoreBox").innerHTML=`<b>${score}</b><span class="muted small">day score / 100 · <a href="#" id="scoreWhy" style="color:inherit">what counts</a></span>`;
+  $("#scoreParts").innerHTML=SC.parts.map(p=>`<div class="rrow"><span>${esc(p.label)}${p.weight>1?` <span class="muted">×${p.weight}</span>`:""}</span><span class="${p.value>=1?"done":"muted"}">${p.value>=1?"✓ ":""}${esc(p.detail)}</span></div>`).join("")+
+    `<div class="muted" style="margin-top:6px">Built from your non-negotiables, your routine and what you chose to track. Change them in Setup.</div>`;
+  $("#scoreParts").hidden=!scoreOpen;
+  $("#scoreWhy").onclick=e=>{e.preventDefault();scoreOpen=!scoreOpen;$("#scoreParts").hidden=!scoreOpen};
   $("#proofLine").innerHTML=((day.proof||"").trim()?`Proof action: <b>${esc(day.proof)}</b>`:"Proof action: –")+((day.obs||"").trim()&&(day.plan||"").trim()?`<br>If ${esc(day.obs)}, <b>I will ${esc(day.plan)}</b>`:"");
-  const sf=$("#sumFuel");sf.textContent=`${r0(t.kcal).toLocaleString()} cal · ${r0(t.p)}g · ${w}/${wGoal} water`;sf.className=calOk&&protOk&&w>=wGoal?"done":"todo";
-  $("#fuelPanel").innerHTML=`<div class="rrow"><span>Calories</span><b style="color:${rem<0?"var(--warn)":"inherit"}">${r0(t.kcal).toLocaleString()} / ${r0(goal).toLocaleString()}</b></div>
-    <div class="rrow"><span>Protein</span><b>${r0(t.p)} / ${r0(settings.p)}g</b></div>
+  const sf=$("#sumFuel");
+  if(SC.track==="none"){sf.textContent=`${w}/${wGoal} water`;sf.className=w>=wGoal?"done":"todo"}
+  else{sf.textContent=`${r0(t.kcal).toLocaleString()} cal${SC.track==="macros"?` · ${r0(t.p)}g`:""} · ${w}/${wGoal} water`;sf.className=calOk&&(SC.track!=="macros"||protOk)&&w>=wGoal?"done":"todo"}
+  $("#fuelPanel").innerHTML=(food?`<div class="rrow"><span>Calories</span><b style="color:${rem<0?"var(--warn)":"inherit"}">${r0(t.kcal).toLocaleString()} / ${r0(goal).toLocaleString()}</b></div>
+    `:"")+(SC.track==="macros"?`<div class="rrow"><span>Protein</span><b>${r0(t.p)} / ${r0(settings.p)}g</b></div>`:"")+`
     <div class="rrow"><span>Water</span><b>${w} / ${wGoal} cups</b></div>
     <div style="margin-top:10px"><button class="btn primary" data-go="fuel">Open Fuel ›</button></div>`;
   $("#flags").innerHTML=(lowWater?`<div class="flag">Water's at ${w} of ${wGoal}. ${isToday?"Drink a glass and log it.":"Low this day."}<button data-go="fuel">Log ›</button></div>`:"")+
-    (t.kcal===0?`<div class="flag" style="background:#222;color:#fff">No food logged yet.<button data-go="fuel">Log ›</button></div>`:"");
+    (food&&t.kcal===0?`<div class="flag" style="background:#222;color:#fff">No food logged yet.<button data-go="fuel">Log ›</button></div>`:"");
   document.querySelectorAll("#todayCard [data-go]").forEach(b=>b.onclick=()=>showView(b.dataset.go));
 }
 function fillNight(){$("#nEvidence").value=day.evidence||"";$("#nCatch").value=day.catch||"";renderNightFold()}
@@ -1010,12 +1065,16 @@ function fillPlan(){$("#pStart").value=P.start||"";$("#pAim").value=P.aim||""}
 $("#savePlan").onclick=()=>{P.start=$("#pStart").value||null;P.aim=$("#pAim").value.trim();Store.set("program",P);renderProgram();toast("Saved")};
 let pendingRemove=null;
 function renderHabManage(){
-  $("#habManage").innerHTML=activeH(todayKey()).map(x=>`<div class="mg"><div class="nm">${esc(x.name)}</div><button data-rm="${esc(x.id)}" class="${pendingRemove===x.id?"warn":""}">${pendingRemove===x.id?"Tap to confirm":"Remove"}</button></div>`).join("")||`<div class="empty">None yet.</div>`;
+  $("#habManage").innerHTML=liveH(todayKey()).map(x=>`<div class="mg"><div class="nm">${esc(x.name)}</div><button data-sched="${esc(x.id)}" aria-label="Change days for ${esc(x.name)}">${SCHED[x.on||"all"]}</button><button data-rm="${esc(x.id)}" class="${pendingRemove===x.id?"warn":""}">${pendingRemove===x.id?"Tap to confirm":"Remove"}</button></div>`).join("")||`<div class="empty">No non-negotiables yet.</div>`;
 }
 $("#habAdd").addEventListener("submit",e=>{e.preventDefault();const v=$("#habIn").value.trim();if(!v)return;
   H.list.push({id:"h"+Date.now().toString(36),name:v.slice(0,60),created:todayKey()});$("#habIn").value="";
   Store.set("habits",H);renderHabManage();renderHabits();toast("Added")});
-$("#habManage").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm;
+$("#habManage").addEventListener("click",e=>{
+  const sc=e.target.closest("[data-sched]");
+  if(sc){const h=H.list.find(x=>x.id===sc.dataset.sched);if(!h)return;h.on=SCHED_NEXT[h.on||"all"];if(h.on==="all")delete h.on;
+    Store.set("habits",H);renderHabManage();renderHabits();toast(`${h.name}: ${SCHED[h.on||"all"]}`);return}
+  const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm;
   if(pendingRemove!==id){pendingRemove=id;renderHabManage();return}
   pendingRemove=null;const h=H.list.find(x=>x.id===id);if(!h)return;
   const used=Object.keys(H.log).some(k=>H.log[k].includes(id)&&k!==todayKey());
@@ -1052,6 +1111,115 @@ function renderMyFoods(){
 }
 $("#myFoodsList").addEventListener("click",e=>{const b=e.target.closest("[data-delf]");if(!b)return;foods.mine.splice(+b.dataset.delf,1);saveLater("foods",()=>foods,200);renderMyFoods()});
 
+
+
+
+/* ================= Setup: routine editor + what counts ================= */
+let DRAFT=[];
+const RT_ADD={custom:"Custom step",...Object.fromEntries(Object.entries(OTWRoutine.LIBRARY).map(([k,v])=>[k,v.name]))};
+function renderRoutineEditor(){
+  const ids=new Set(DRAFT.map(x=>x.id));
+  $("#rtTotal").textContent=`${OTWRoutine.minutes(DRAFT)} min total.`;
+  $("#rtList").innerHTML=DRAFT.map((x,i)=>`<div class="rt" data-i="${i}">
+      <input data-f="name" value="${esc(x.name)}" maxlength="40" aria-label="Step ${i+1} name">
+      <input data-f="min" type="number" inputmode="numeric" min="0" max="60" value="${x.min}" aria-label="Minutes">
+      <div class="ctl"><button data-mv="-1" ${i===0?"disabled":""} aria-label="Move up">↑</button><button data-mv="1" ${i===DRAFT.length-1?"disabled":""} aria-label="Move down">↓</button><button data-rm aria-label="Remove step">×</button></div>
+      ${x.kind!=="plain"?`<small>${{aim:"Shows your Aim",aff:"Shows today's affirmation",proof:"Includes the proof-action box (counts in your score)",ifthen:"Includes the if-then plan"}[x.kind]}</small>`:""}
+    </div>`).join("")||`<div class="empty">No steps. Add one below.</div>`;
+  $("#rtAdd").innerHTML=`<option value="">+ Add a step…</option>`+Object.entries(RT_ADD).filter(([k])=>k==="custom"||!ids.has(k)).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+}
+function loadRoutineEditor(){DRAFT=JSON.parse(JSON.stringify(ROUTINE));renderRoutineEditor();$("#trackSel").value=["none","cal","macros"].includes(settings.track)?settings.track:"macros"}
+$("#rtList").addEventListener("input",e=>{const row=e.target.closest("[data-i]");if(!row)return;const x=DRAFT[+row.dataset.i];
+  if(e.target.dataset.f==="name")x.name=e.target.value;else{x.min=Math.max(0,Math.min(60,+e.target.value||0));$("#rtTotal").textContent=`${OTWRoutine.minutes(DRAFT)} min total.`}});
+$("#rtList").addEventListener("click",e=>{const row=e.target.closest("[data-i]");if(!row)return;const i=+row.dataset.i;
+  if(e.target.closest("[data-rm]")){DRAFT.splice(i,1);renderRoutineEditor();return}
+  const mv=e.target.closest("[data-mv]");if(mv){const j=i+(+mv.dataset.mv);if(j<0||j>=DRAFT.length)return;[DRAFT[i],DRAFT[j]]=[DRAFT[j],DRAFT[i]];renderRoutineEditor()}});
+$("#rtAdd").onchange=e=>{const k=e.target.value;if(!k)return;
+  if(DRAFT.length>=10){toast("10 steps max");renderRoutineEditor();return}
+  DRAFT.push(k==="custom"?{id:"c"+Date.now().toString(36),kind:"plain",name:"New step",min:2,note:""}:{id:k,...OTWRoutine.LIBRARY[k]});
+  renderRoutineEditor();const ins=document.querySelectorAll("#rtList [data-f=name]");const last=ins[ins.length-1];if(last){last.focus();last.select()}};
+$("#rtReset").onclick=()=>{DRAFT=OTWRoutine.forLevel(LEVEL);renderRoutineEditor();toast("Back to your level's routine. Tap Save to keep it.")};
+$("#rtSave").onclick=()=>{const clean=OTWRoutine.sanitize(DRAFT);if(!clean){toast("Add at least one step with a name");return}
+  ROUTINE=clean;Store.set("routine",{steps:ROUTINE});loadRoutineEditor();renderRhythm();renderRecap();toast("Routine saved")};
+$("#trackSel").onchange=e=>{settings.track=e.target.value;Store.set("settings",settings);renderRecap();toast("Score updated")};
+
+
+/* ================= Walkthrough ================= */
+const TOUR_ID="2026-12-21";   // bump to show an updated walkthrough to everyone once
+function startTour(){
+  OTWTour.start({
+    before:s=>{if(s.view&&curView!==s.view)showView(s.view)},
+    onDone:()=>{if(SEEN.tour!==TOUR_ID){SEEN.tour=TOUR_ID;Store.set("seen",SEEN)}}
+  });
+}
+$("#helpBtn").onclick=startTour;
+$("#tourReplay").onclick=()=>{showView("today");setTimeout(startTour,150)};
+
+/* ================= Team messages, check-ins, What's new ================= */
+let SEEN={whatsnew:null,msgs:[],ci:{},replyAt:null}, NOTES=[], DUE=null;
+function renderNotes(){
+  const R=window.OTW_RELEASE; let h="";
+  if(DUE)h+=`<div class="note" data-ci="${DUE.day}"><div class="lbl">Check-in · Day ${DUE.day} · from the OTW team</div><h4>${esc(DUE.title)}</h4><p>${esc(DUE.body)}</p>
+    <div class="reply" hidden><textarea rows="3" maxlength="2000" placeholder="A sentence or two is plenty."></textarea></div>
+    <div class="acts"><button class="btn primary" data-act="reply">Reply</button><button class="btn" data-act="later">Not now</button></div></div>`;
+  NOTES.forEach(m=>{h+=`<div class="note" data-msg="${esc(m.id)}"><div class="lbl">From the OTW team</div><h4>${esc(m.title)}</h4><p>${esc(m.body)}</p>
+    <div class="reply" hidden><textarea rows="3" maxlength="2000" placeholder="Your answer goes straight to the OTW team."></textarea></div>
+    <div class="acts"><button class="btn primary" data-act="reply">Reply</button><button class="btn" data-act="seen">Got it</button></div></div>`});
+  if(R&&SEEN.whatsnew!==R.id)h+=`<div class="note" data-new="${esc(R.id)}"><div class="lbl">What's new</div><h4>${esc(R.title)}</h4>
+    <ul>${R.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="acts"><button class="btn" data-act="gotnew">Got it</button></div></div>`;
+  $("#notes").innerHTML=h;
+}
+$("#notes").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const card=b.closest(".note"),act=b.dataset.act;
+  if(act==="gotnew"){SEEN.whatsnew=card.dataset.new;Store.set("seen",SEEN);renderNotes();return}
+  if(card.dataset.ci){
+    const d=card.dataset.ci;
+    if(act==="later"){SEEN.ci[d]={...SEEN.ci[d],dismissed:true};Store.set("seen",SEEN);DUE=null;renderNotes();return}
+    const box=card.querySelector(".reply"),ta=box.querySelector("textarea");
+    if(box.hidden){box.hidden=false;b.textContent="Send";ta.focus();return}
+    const v=ta.value.trim();if(!v){toast("Write your answer first");return}
+    b.disabled=true;
+    try{await OTW.sendFeedback(v,"checkin:"+d);toast("Sent to the OTW team. Thank you.");
+      SEEN.ci[d]={...SEEN.ci[d],replied:true};SEEN.replyAt=todayKey();Store.set("seen",SEEN);DUE=null;renderNotes()}
+    catch(err){b.disabled=false;toast("Couldn't send. Try again.")}
+    return;
+  }
+  const id=card.dataset.msg;
+  if(act==="seen"){SEEN.msgs=[...SEEN.msgs,id].slice(-50);Store.set("seen",SEEN);NOTES=NOTES.filter(m=>m.id!==id);renderNotes();return}
+  if(act==="reply"){
+    const box=card.querySelector(".reply"),ta=box.querySelector("textarea");
+    if(box.hidden){box.hidden=false;b.textContent="Send";ta.focus();return}
+    const v=ta.value.trim();if(!v){toast("Write your answer first");return}
+    b.disabled=true;
+    try{await OTW.sendFeedback(v,"reply:"+id.slice(0,8));toast("Sent to the OTW team. Thank you.");
+      SEEN.msgs=[...SEEN.msgs,id].slice(-50);SEEN.replyAt=todayKey();Store.set("seen",SEEN);NOTES=NOTES.filter(m=>m.id!==id);renderNotes()}
+    catch(err){b.disabled=false;toast("Couldn't send. Try again.")}
+  }
+});
+const hasLog=d=>!!d&&((d.food&&d.food.length)||d.water>0||(d.mr&&d.mr.some(Boolean))||(d.rd&&d.rd.length)||d.evidence||d.catch||d.proof||d.obs||d.plan);
+async function pickCheckin(){
+  DUE=null;
+  if(!window.OTWCheckins||!P.start)return;
+  const today=todayKey(), n=dayNum(parseKey(today))-dayNum(parseKey(P.start))+1;
+  const yest=keyOf(new Date(parseKey(today).getTime()-864e5));
+  let logged=(H.log[today]||[]).length>0||(H.log[yest]||[]).length>0||(dayKey===today&&hasLog(day));
+  if(!logged){const [a,b]=await Promise.all([Store.get("d-"+today),Store.get("d-"+yest)]);logged=hasLog(a)||hasLog(b)}
+  const r=OTWCheckins.pick(n,SEEN.ci,logged,SEEN.replyAt);
+  let changed=Object.keys(r.updates).length>0;
+  Object.assign(SEEN.ci,r.updates);
+  if(r.show){DUE=r.show;if(!SEEN.ci[DUE.day]){SEEN.ci[DUE.day]={shown:today};changed=true}}
+  if(changed)Store.set("seen",SEEN);
+}
+async function loadNotes(){
+  const s=await Store.get("seen");
+  if(s)SEEN={whatsnew:s.whatsnew||null,msgs:Array.isArray(s.msgs)?s.msgs:[],ci:s.ci&&typeof s.ci==="object"?s.ci:{},replyAt:s.replyAt||null,tour:s.tour||null};
+  let msgs=[];try{msgs=await OTW.activeMessages()}catch(e){console.warn("messages",e)}
+  NOTES=msgs.filter(m=>!SEEN.msgs.includes(m.id));
+  try{await pickCheckin()}catch(e){console.warn("check-in",e)}
+  renderNotes();
+  if(SEEN.tour!==TOUR_ID&&curView==="today")setTimeout(startTour,600);   // first open: walk them through
+}
 
 /* ================= Pilot: check-in, feedback, account ================= */
 const CI=[["energy","Energy","drained","charged"],["stress","Stress","calm","maxed out"],["mood","Mood","low","great"],["belief","Belief I can change","barely","fully"]];
@@ -1129,17 +1297,22 @@ async function boot(){
   await window.otwReady;
   if(!await OTW.currentUser()){location.replace("/");return}
   const ob=await Store.get("onboarding");
+  LEVEL=(ob&&ob.level)||"allin";
   if(!ob||!ob.completed){location.replace("/onboarding.html");return}
   sample=OTW.sample;
   const [s,f,h,p]=await Promise.all([Store.get("settings"),Store.get("foods"),Store.get("habits"),Store.get("program")]);
   if(s)settings={...DEFAULT_SETTINGS,...s};
   OTWAccent.apply(settings.accent);
+  const rt=await Store.get("routine");
+  ROUTINE=(rt&&OTWRoutine.sanitize(rt.steps))||OTWRoutine.forLevel(LEVEL);
   if(f)foods={mine:f.mine||[],recent:f.recent||[]};
   if(h&&Array.isArray(h.list))H={list:h.list,log:h.log||{}};
   else{H={list:DEFAULT_HABITS.map((x,i)=>({id:"d"+i+uid().slice(0,4),name:x[0],created:todayKey()})),log:{}};Store.set("habits",H)}
   if(p)P={start:p.start||null,aim:p.aim||""};
   await loadDay();
   loadPilot();
+  loadRoutineEditor();
+  loadNotes();
   $("#status").style.display="none";
   updateStoreNote();
 }

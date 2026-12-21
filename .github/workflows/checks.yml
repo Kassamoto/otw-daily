@@ -22,6 +22,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check-in schedule rules
+        run: node tests/test_checkins.cjs
+
+      - name: Routine and score rules
+        run: node tests/test_routine.cjs
+
       - name: Install test browser
         run: |
           pip install playwright
@@ -29,6 +35,9 @@ jobs:
 
       - name: Run the full app test (sign up → onboarding → log → sign out)
         run: python tests/test_pilot.py
+
+      - name: Run the upgrade test (existing testers' data)
+        run: python tests/test_upgrade.py
 
       - name: Run the admin dashboard test
         run: python tests/test_admin.py
